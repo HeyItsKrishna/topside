@@ -167,12 +167,17 @@ function closedByNoMonitorReasons() {
   );
 }
 
-function filterCrewReasons(reasons) {
+function filterCrewReasons(reasons, outcome = null) {
   if (!Array.isArray(reasons)) {
     return [];
   }
   return reasons
-    .filter((r) => r && r.audience === AUDIENCES.CREW)
+    .filter(
+      (r) =>
+        r &&
+        r.audience === AUDIENCES.CREW &&
+        (outcome !== OUTCOMES.STOP || r.severity === OUTCOMES.STOP)
+    )
     .map((r) => ({
       code: toNullIfUndefined(r.code),
       severity: toNullIfUndefined(r.severity),
@@ -272,7 +277,7 @@ function serializeAttemptForCrew(attempt, nowMs) {
       projected.effectiveOutcome === OUTCOMES.NO_STOP_FOUND
         ? projected.outcomeLabel || TRAINING_SIMULATED_CARD_LABEL
         : null,
-    reasons: filterCrewReasons(projected.effectiveReasons),
+    reasons: filterCrewReasons(projected.effectiveReasons, projected.effectiveOutcome),
     createdAt: projected.createdAt,
     finishedAt: projected.finishedAt || null,
   };
@@ -390,7 +395,7 @@ function buildJobView(job, attempts, nowMs, audience) {
     canStartNewAttempt,
     activeAttempt,
     attempts: serializedAttempts,
-    stopReasons: filterCrewReasons(effectiveStopReasons),
+    stopReasons: filterCrewReasons(effectiveStopReasons, OUTCOMES.STOP),
     createdAt: job.createdAt,
     stoppedAt: effectiveStoppedAt,
     updatedAt: job.updatedAt,

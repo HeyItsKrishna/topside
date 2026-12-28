@@ -217,7 +217,7 @@
       return { status: response.status, ok: response.ok, data };
     }
 
-    function populateReasons(reasons) {
+    function populateReasons(reasons, outcome) {
       outcomeReasons.textContent = '';
       if (!Array.isArray(reasons) || reasons.length === 0) {
         outcomeReasons.hidden = true;
@@ -225,6 +225,7 @@
       }
       for (const r of reasons) {
         if (!r || r.audience !== 'crew' || !r.message) continue;
+        if (outcome === 'STOP' && r.severity !== 'STOP') continue;
         const li = document.createElement('li');
         li.textContent = r.message;
         outcomeReasons.appendChild(li);
@@ -257,7 +258,7 @@
           'No stop condition was found for this check. Topside is a STOP gate only and does not grant permission to enter.';
       }
 
-      populateReasons(reasons);
+      populateReasons(reasons, outcome);
       outcomeActions.hidden = !showNewAttemptButton;
       outcomeSection.hidden = false;
     }
