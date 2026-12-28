@@ -90,6 +90,54 @@
       </div>
     </section>
 
+    <section id="firestore-section" class="card" hidden aria-labelledby="firestore-heading">
+      <div class="card-header">
+        <h2 id="firestore-heading" class="section-title">Firestore Connectivity Test</h2>
+        <span id="firestore-status" class="status-pill" role="status" aria-live="polite">
+          Not run
+        </span>
+      </div>
+
+      <p class="section-note">
+        Local test only: writes a document to <code>(default)</code> Firestore, reads it back, and removes it.
+      </p>
+
+      <div class="action-row">
+        <button id="firestore-test-btn" type="button" class="btn btn-secondary">
+          Run Firestore Write &amp; Read Test
+        </button>
+      </div>
+
+      <dl id="firestore-result" class="meta-grid" hidden>
+        <div class="meta-item">
+          <dt>Database</dt>
+          <dd id="fs-database">—</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Document ID</dt>
+          <dd id="fs-doc-id">—</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Written Timestamp</dt>
+          <dd id="fs-written-at">—</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Read-Back Verified</dt>
+          <dd id="fs-readback">—</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Cleaned Up</dt>
+          <dd id="fs-cleanup">—</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Duration</dt>
+          <dd id="fs-duration">—</dd>
+        </div>
+      </dl>
+
+      <p id="firestore-error" class="firestore-error-text" hidden role="alert"></p>
+    </section>
+
     <canvas id="capture-canvas" hidden></canvas>
   </main>
 

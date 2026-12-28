@@ -9,9 +9,11 @@
   },
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test"
+    "test": "node --test test/*.test.js",
+    "test:firestore-live": "node --test test/firestore.live.js"
   },
   "dependencies": {
+    "@google-cloud/firestore": "^9.4.1",
     "express": "^5.1.0"
   }
 }

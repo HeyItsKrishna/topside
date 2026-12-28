@@ -77,6 +77,7 @@ describe('In-app camera page and static assets', () => {
     assert.match(html, /id="capture-btn"/);
     assert.match(html, /id="retake-btn"/);
     assert.match(html, /id="retry-btn"/);
+    assert.match(html, /<section id="firestore-section"[^>]*\bhidden\b/);
 
     // Enforce strict camera-only policy: zero file inputs anywhere in HTML
     assert.doesNotMatch(html, /<input\b/i);
@@ -85,7 +86,7 @@ describe('In-app camera page and static assets', () => {
 
   it('serves static CSS and JS assets without file-picker fallbacks or prohibited wording', async () => {
     const prohibitedPattern = new RegExp('\\b' + 'sa' + 'fe\\b', 'i');
-    const paths = ['/', '/styles.css', '/image-utils.js', '/app.js', '/health'];
+    const paths = ['/', '/styles.css', '/image-utils.js', '/app.js', '/health', '/api/features'];
 
     for (const assetPath of paths) {
       const res = await fetch(`${baseUrl}${assetPath}`);

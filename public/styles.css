@@ -104,6 +104,33 @@ body {
   border-color: #166534;
 }
 
+.status-error {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+}
+
+.section-note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.firestore-error-text {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-text);
+  font-size: 0.92rem;
+}
+
+.firestore-error-text[hidden],
+.meta-grid[hidden] {
+  display: none;
+}
+
 .viewport-frame {
   width: 100%;
   background-color: var(--surface-alt);
