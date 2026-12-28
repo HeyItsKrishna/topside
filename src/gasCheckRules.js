@@ -470,9 +470,77 @@ function evaluateGasCheck(input) {
   };
 }
 
+function evaluateTypedReadings(typed) {
+  const recorder = createReasonRecorder();
+
+  if (!isPlainObject(typed)) {
+    recorder.add(
+      'TYPED_READINGS_MISSING',
+      OUTCOMES.RECHECK,
+      'Typed gas readings are missing. Enter all four gas readings before locking.',
+      `Typed readings container (${formatRaw(typed)}) is missing or not an object.`
+    );
+    return {
+      status: 'INVALID',
+      outcome: null,
+      canLock: false,
+      issueCode: false,
+      reasons: recorder.reasons,
+    };
+  }
+
+  for (const gasKey of GAS_KEYS) {
+    const parsed = parseReadingValue(typed[gasKey]);
+    evaluateParsedReading(gasKey, parsed, 'Typed', recorder);
+  }
+
+  if (recorder.reasons.some((r) => r.severity === OUTCOMES.STOP)) {
+    return {
+      status: OUTCOMES.STOP,
+      outcome: OUTCOMES.STOP,
+      canLock: true,
+      issueCode: false,
+      reasons: recorder.reasons,
+    };
+  }
+
+  if (
+    recorder.reasons.some(
+      (r) => r.code === 'READING_MISSING' || r.code === 'READING_UNREADABLE'
+    )
+  ) {
+    return {
+      status: 'INVALID',
+      outcome: null,
+      canLock: false,
+      issueCode: false,
+      reasons: recorder.reasons,
+    };
+  }
+
+  if (recorder.reasons.some((r) => r.code === 'READING_NEGATIVE')) {
+    return {
+      status: OUTCOMES.RECHECK,
+      outcome: OUTCOMES.RECHECK,
+      canLock: true,
+      issueCode: false,
+      reasons: recorder.reasons,
+    };
+  }
+
+  return {
+    status: 'IN_RANGE',
+    outcome: null,
+    canLock: true,
+    issueCode: true,
+    reasons: [],
+  };
+}
+
 module.exports = {
   OUTCOMES,
   AUDIENCES,
   GAS_THRESHOLDS,
   evaluateGasCheck,
+  evaluateTypedReadings,
 };

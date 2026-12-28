@@ -66,8 +66,8 @@ describe('In-app camera page and static assets', () => {
     });
   });
 
-  it('serves GET / with live video, canvas, capture, retake, and retry controls and no file picker', async () => {
-    const res = await fetch(`${baseUrl}/`);
+  it('serves GET /camera with live video, canvas, capture, retake, and retry controls and no file picker', async () => {
+    const res = await fetch(`${baseUrl}/camera`);
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type') || '', /text\/html/);
 
@@ -84,9 +84,22 @@ describe('In-app camera page and static assets', () => {
     assert.doesNotMatch(html, /type\s*=\s*["']?file["']?/i);
   });
 
-  it('serves static CSS and JS assets without file-picker fallbacks or prohibited wording', async () => {
+  it('serves static HTML, CSS, and JS assets without file-picker fallbacks or prohibited wording', async () => {
     const prohibitedPattern = new RegExp('\\b' + 'sa' + 'fe\\b', 'i');
-    const paths = ['/', '/styles.css', '/image-utils.js', '/app.js', '/health', '/api/features'];
+    const paths = [
+      '/',
+      '/camera',
+      '/crew',
+      '/supervisor',
+      '/styles.css',
+      '/image-utils.js',
+      '/app.js',
+      '/home.js',
+      '/crew.js',
+      '/supervisor.js',
+      '/health',
+      '/api/features',
+    ];
 
     for (const assetPath of paths) {
       const res = await fetch(`${baseUrl}${assetPath}`);
@@ -99,7 +112,13 @@ describe('In-app camera page and static assets', () => {
         `Prohibited wording must not appear in ${assetPath}`
       );
 
-      if (assetPath === '/' || assetPath.endsWith('.js')) {
+      if (
+        assetPath === '/' ||
+        assetPath === '/camera' ||
+        assetPath === '/crew' ||
+        assetPath === '/supervisor' ||
+        assetPath.endsWith('.js')
+      ) {
         assert.doesNotMatch(
           text,
           /type\s*=\s*["']?file["']?/i,
