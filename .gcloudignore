@@ -1,0 +1,16 @@
+.git
+.gitignore
+.agents
+skills-lock.json
+node_modules
+.env
+.env.*
+*credentials*.json
+service-account*.json
+*-key.json
+*.pem
+*.key
+*.p12
+*.log
+test
+AGENTS.md

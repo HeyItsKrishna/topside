@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# GCP and credential files
+*credentials*.json
+service-account*.json
+*-key.json
+*.pem
+*.key
+*.p12
+
+# Logs and debug output
+*.log
+npm-debug.log*
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
