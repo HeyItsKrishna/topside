@@ -33,7 +33,12 @@ function createManualClock(initialIso = '2026-12-28T18:00:00.000Z') {
 async function startServer({ db, clock, photoReader } = {}) {
   const fakeDb = db || createFakeFirestore();
   const testClock = clock || createManualClock();
-  const app = createApp({ db: fakeDb, clock: testClock, photoReader });
+  const app = createApp({
+    db: fakeDb,
+    clock: testClock,
+    photoReader,
+    photoReaderOptions: photoReader ? undefined : { env: {} },
+  });
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();

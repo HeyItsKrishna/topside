@@ -7,7 +7,10 @@ const {
   evaluateGasCheck,
   evaluateTypedReadings,
 } = require('./gasCheckRules');
-const { createStubPhotoReader } = require('./photoReader');
+const {
+  createPhotoReader,
+  TRAINING_SIMULATED_CARD_LABEL,
+} = require('./photoReader');
 
 const STATUS_UNVERIFIED = 'UNVERIFIED';
 const CODE_TTL_MS = 5 * 60 * 1000;
@@ -265,6 +268,10 @@ function serializeAttemptForCrew(attempt, nowMs) {
     readingInProgress: projected.readingInProgress,
     timedOut: projected.effectiveTimedOut,
     outcome: projected.effectiveOutcome,
+    outcomeLabel:
+      projected.effectiveOutcome === OUTCOMES.NO_STOP_FOUND
+        ? projected.outcomeLabel || TRAINING_SIMULATED_CARD_LABEL
+        : null,
     reasons: filterCrewReasons(projected.effectiveReasons),
     createdAt: projected.createdAt,
     finishedAt: projected.finishedAt || null,
@@ -297,7 +304,12 @@ function serializeAttemptForSupervisor(attempt, nowMs) {
     readingInProgress: projected.readingInProgress,
     timedOut: projected.effectiveTimedOut,
     lateStopRecorded: Boolean(projected.lateStopRecorded),
+    model: projected.model || null,
     outcome: projected.effectiveOutcome,
+    outcomeLabel:
+      projected.effectiveOutcome === OUTCOMES.NO_STOP_FOUND
+        ? projected.outcomeLabel || TRAINING_SIMULATED_CARD_LABEL
+        : null,
     reasons: projected.effectiveReasons,
     photoSummary: projected.photoSummary || null,
     createdAt: projected.createdAt,
@@ -348,11 +360,17 @@ function buildJobView(job, attempts, nowMs, audience) {
     job.stoppedAt ||
     (rawStopAttempt ? rawStopAttempt.finishedAt || rawStopAttempt.createdAt || null : null);
 
+  const effectiveLatestOutcomeLabel =
+    effectiveLatestOutcome === OUTCOMES.NO_STOP_FOUND
+      ? TRAINING_SIMULATED_CARD_LABEL
+      : null;
+
   if (isSupervisor) {
     return {
       jobId: job.jobId,
       status: effectiveStatus,
       latestOutcome: effectiveLatestOutcome,
+      latestOutcomeLabel: effectiveLatestOutcomeLabel,
       attemptCount: job.attemptCount || serializedAttempts.length,
       activeAttempt,
       attempts: serializedAttempts,
@@ -368,6 +386,7 @@ function buildJobView(job, attempts, nowMs, audience) {
     jobId: job.jobId,
     status: effectiveStatus,
     latestOutcome: effectiveLatestOutcome,
+    latestOutcomeLabel: effectiveLatestOutcomeLabel,
     canStartNewAttempt,
     activeAttempt,
     attempts: serializedAttempts,
@@ -384,7 +403,13 @@ function createJobService(options = {}) {
       ? options.getDb
       : () => options.db;
   const clock = options.clock || { now: () => Date.now() };
-  const photoReader = options.photoReader || createStubPhotoReader();
+  const photoReader =
+    options.photoReader ||
+    createPhotoReader({
+      getDb,
+      clock,
+      ...(options.photoReaderOptions || {}),
+    });
   const randomBytesFn = options.randomBytes || crypto.randomBytes;
   const randomIntFn = options.randomInt || crypto.randomInt;
   const randomUUIDFn = options.randomUUID || crypto.randomUUID;
@@ -610,7 +635,9 @@ function createJobService(options = {}) {
           readId: null,
           readingStartedAtMs: null,
           readingStartedAt: null,
+          model: null,
           outcome: OUTCOMES.STOP,
+          outcomeLabel: null,
           reasons: sanitizedTypedReasons,
           photoSummary: null,
           timedOut: false,
@@ -649,7 +676,9 @@ function createJobService(options = {}) {
           readId: null,
           readingStartedAtMs: null,
           readingStartedAt: null,
+          model: null,
           outcome: OUTCOMES.RECHECK,
+          outcomeLabel: null,
           reasons: sanitizedTypedReasons,
           photoSummary: null,
           timedOut: false,
@@ -685,7 +714,9 @@ function createJobService(options = {}) {
         readId: null,
         readingStartedAtMs: null,
         readingStartedAt: null,
+        model: null,
         outcome: null,
+        outcomeLabel: null,
         reasons: [],
         photoSummary: null,
         timedOut: false,
@@ -820,7 +851,9 @@ function createJobService(options = {}) {
         readId: null,
         readingStartedAtMs: null,
         readingStartedAt: null,
+        model: null,
         outcome: OUTCOMES.STOP,
+        outcomeLabel: null,
         reasons,
         photoSummary: null,
         timedOut: false,
@@ -865,6 +898,13 @@ function createJobService(options = {}) {
   }
 
   function evaluateReaderOutput(readerResult, attemptSnapshot) {
+    const resolvedModel =
+      readerResult && typeof readerResult.model === 'string' && readerResult.model.trim() !== ''
+        ? readerResult.model.trim()
+        : typeof photoReader.model === 'string' && photoReader.model.trim() !== ''
+          ? photoReader.model.trim()
+          : null;
+
     if (readerResult && readerResult.status === 'OK' && readerResult.photo) {
       const evaluated = evaluateGasCheck({
         typed: attemptSnapshot.typed,
@@ -877,8 +917,41 @@ function createJobService(options = {}) {
       });
       return {
         outcome: evaluated.outcome,
+        outcomeLabel:
+          evaluated.outcome === OUTCOMES.NO_STOP_FOUND
+            ? TRAINING_SIMULATED_CARD_LABEL
+            : null,
         reasons: sanitizeReasonsForStorage(evaluated.reasons),
         photoSummary: sanitizePhotoForStorage(readerResult.photo),
+        model: resolvedModel,
+      };
+    }
+
+    if (readerResult && readerResult.status === OUTCOMES.RECHECK) {
+      const typedCheck = evaluateTypedReadings(attemptSnapshot.typed);
+      if (typedCheck.status === OUTCOMES.STOP) {
+        return {
+          outcome: OUTCOMES.STOP,
+          outcomeLabel: null,
+          reasons: sanitizeReasonsForStorage(typedCheck.reasons),
+          photoSummary: null,
+          model: resolvedModel,
+        };
+      }
+      const reasonText =
+        typeof readerResult.reason === 'string' && readerResult.reason.trim() !== ''
+          ? readerResult.reason.trim()
+          : 'Detector photo could not be read reliably. Recheck required.';
+      const reasons =
+        Array.isArray(readerResult.reasons) && readerResult.reasons.length > 0
+          ? sanitizeReasonsForStorage(readerResult.reasons)
+          : makeDualReasons('READER_RECHECK', OUTCOMES.RECHECK, reasonText, reasonText);
+      return {
+        outcome: OUTCOMES.RECHECK,
+        outcomeLabel: null,
+        reasons,
+        photoSummary: null,
+        model: resolvedModel,
       };
     }
 
@@ -893,13 +966,16 @@ function createJobService(options = {}) {
           : makeDualReasons('READER_UNVERIFIED', STATUS_UNVERIFIED, reasonText, reasonText);
       return {
         outcome: STATUS_UNVERIFIED,
+        outcomeLabel: null,
         reasons,
         photoSummary: null,
+        model: resolvedModel,
       };
     }
 
     return {
       outcome: STATUS_UNVERIFIED,
+      outcomeLabel: null,
       reasons: makeDualReasons(
         'READER_FAILED',
         STATUS_UNVERIFIED,
@@ -907,6 +983,7 @@ function createJobService(options = {}) {
         'Photo reader returned an unexpected response or threw an error.'
       ),
       photoSummary: null,
+      model: resolvedModel,
     };
   }
 
@@ -999,6 +1076,10 @@ function createJobService(options = {}) {
         readId,
         readingStartedAtMs: nowMs,
         readingStartedAt: nowIso,
+        model:
+          typeof photoReader.model === 'string' && photoReader.model.trim() !== ''
+            ? photoReader.model.trim()
+            : null,
         updatedAt: nowIso,
       });
 
@@ -1031,11 +1112,16 @@ function createJobService(options = {}) {
       const jobIsStopped = crewJob.status === OUTCOMES.STOP;
 
       if (tx1.action === 'RETURN_FINISHED') {
+        const finishedOutcome = jobIsStopped ? OUTCOMES.STOP : attemptView.outcome;
         return {
           statusCode: 200,
           body: {
             status: 'FINISHED',
-            outcome: jobIsStopped ? OUTCOMES.STOP : attemptView.outcome,
+            outcome: finishedOutcome,
+            outcomeLabel:
+              finishedOutcome === OUTCOMES.NO_STOP_FOUND
+                ? attemptView.outcomeLabel || TRAINING_SIMULATED_CARD_LABEL
+                : null,
             jobOutcome: jobIsStopped ? OUTCOMES.STOP : crewJob.latestOutcome,
             attempt: attemptView,
             job: crewJob,
@@ -1101,6 +1187,12 @@ function createJobService(options = {}) {
       readerResult = await photoReader.readDetectorPhoto({
         imageBuffer,
         mimeType,
+        typed: tx1.attemptSnapshot.typed,
+        controlCode: {
+          expected: tx1.attemptSnapshot.controlCode,
+          expired: tx1.attemptSnapshot.controlCodeExpiredAtSubmit,
+          used: false,
+        },
         jobId,
         attemptId,
         readId: tx1.readId,
@@ -1158,6 +1250,8 @@ function createJobService(options = {}) {
         tx.update(attemptRef, {
           state: 'FINISHED',
           outcome: OUTCOMES.STOP,
+          outcomeLabel: null,
+          model: evaluated.model,
           reasons: evaluated.reasons,
           photoSummary: evaluated.photoSummary,
           lateStopRecorded: isLateStop,
@@ -1187,6 +1281,8 @@ function createJobService(options = {}) {
         tx.update(attemptRef, {
           state: 'FINISHED',
           outcome: STATUS_UNVERIFIED,
+          outcomeLabel: null,
+          model: evaluated.model,
           timedOut: true,
           reasons: timeoutReasons(),
           finishedAt: nowIso,
@@ -1206,6 +1302,8 @@ function createJobService(options = {}) {
         tx.update(attemptRef, {
           state: 'FINISHED',
           outcome: STATUS_UNVERIFIED,
+          outcomeLabel: null,
+          model: evaluated.model,
           reasons: makeDualReasons(
             'JOB_ALREADY_STOPPED',
             STATUS_UNVERIFIED,
@@ -1222,6 +1320,8 @@ function createJobService(options = {}) {
       tx.update(attemptRef, {
         state: 'FINISHED',
         outcome: evaluated.outcome,
+        outcomeLabel: evaluated.outcomeLabel,
+        model: evaluated.model,
         reasons: evaluated.reasons,
         photoSummary: evaluated.photoSummary,
         finishedAt: nowIso,
@@ -1242,15 +1342,21 @@ function createJobService(options = {}) {
       crewJob.attempts.find((a) => a.attemptId === attemptId) || null;
     const jobIsStopped = crewJob.status === OUTCOMES.STOP;
 
+    const finalOutcome = jobIsStopped
+      ? OUTCOMES.STOP
+      : attemptView
+        ? attemptView.outcome
+        : STATUS_UNVERIFIED;
+
     return {
       statusCode: 200,
       body: {
         status: attemptView ? attemptView.state : 'FINISHED',
-        outcome: jobIsStopped
-          ? OUTCOMES.STOP
-          : attemptView
-            ? attemptView.outcome
-            : STATUS_UNVERIFIED,
+        outcome: finalOutcome,
+        outcomeLabel:
+          finalOutcome === OUTCOMES.NO_STOP_FOUND
+            ? (attemptView && attemptView.outcomeLabel) || TRAINING_SIMULATED_CARD_LABEL
+            : null,
         jobOutcome: jobIsStopped ? OUTCOMES.STOP : crewJob.latestOutcome,
         attempt: attemptView,
         job: crewJob,

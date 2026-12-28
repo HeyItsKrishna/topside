@@ -124,6 +124,16 @@
         grid.appendChild(createMetaItem('Late STOP', 'Recorded after threshold/subsequent attempt'));
       }
 
+      if (attempt.outcome === 'NO STOP FOUND') {
+        grid.appendChild(
+          createMetaItem('Label', attempt.outcomeLabel || 'TRAINING - SIMULATED CARD')
+        );
+      }
+
+      if (attempt.model) {
+        grid.appendChild(createMetaItem('Reader Model', attempt.model));
+      }
+
       if (attempt.photoSummary && attempt.photoSummary.readings) {
         const r = attempt.photoSummary.readings;
         grid.appendChild(
@@ -189,7 +199,10 @@
         job.latestOutcome === 'NO STOP FOUND'
           ? 'outcome-banner outcome-no-stop'
           : 'outcome-banner outcome-recheck';
-      outcomeHeading.textContent = `CURRENT RESULT: ${job.latestOutcome}`;
+      outcomeHeading.textContent =
+        job.latestOutcome === 'NO STOP FOUND'
+          ? `CURRENT RESULT: NO STOP FOUND — ${job.latestOutcomeLabel || 'TRAINING - SIMULATED CARD'}`
+          : `CURRENT RESULT: ${job.latestOutcome}`;
       stopReasonsList.hidden = true;
       outcomeBanner.hidden = false;
     } else {

@@ -54,6 +54,7 @@ function createApp(options = {}) {
     getDb,
     clock: options.clock,
     photoReader: options.photoReader,
+    photoReaderOptions: options.photoReaderOptions,
     randomBytes: options.randomBytes,
     randomInt: options.randomInt,
     randomUUID: options.randomUUID,

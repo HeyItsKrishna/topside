@@ -232,7 +232,7 @@
       outcomeReasons.hidden = outcomeReasons.childElementCount === 0;
     }
 
-    function renderOutcomeBanner(outcome, reasons, showNewAttemptButton) {
+    function renderOutcomeBanner(outcome, reasons, showNewAttemptButton, outcomeLabel) {
       outcomeBanner.className = 'outcome-banner';
       if (outcome === 'STOP') {
         outcomeBanner.classList.add('outcome-stop');
@@ -250,8 +250,9 @@
         outcomeSummary.textContent =
           'The check could not finish. UNVERIFIED is never a pass. Start a new attempt to recheck.';
       } else if (outcome === 'NO STOP FOUND') {
+        const label = outcomeLabel || 'TRAINING - SIMULATED CARD';
         outcomeBanner.classList.add('outcome-no-stop');
-        outcomeHeading.textContent = 'NO STOP FOUND';
+        outcomeHeading.textContent = `NO STOP FOUND — ${label}`;
         outcomeSummary.textContent =
           'No stop condition was found for this check. Topside is a STOP gate only and does not grant permission to enter.';
       }
@@ -429,7 +430,8 @@
         renderOutcomeBanner(
           job.latestOutcome,
           latestAttempt ? latestAttempt.reasons : [],
-          job.canStartNewAttempt
+          job.canStartNewAttempt,
+          job.latestOutcomeLabel || (latestAttempt ? latestAttempt.outcomeLabel : null)
         );
         noMonitorSection.hidden = false;
         resetNoMonitorPrompt();

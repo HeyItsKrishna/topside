@@ -120,6 +120,7 @@ async function startTestServer({ db, clock, photoReader, randomInt } = {}) {
     db: fakeDb,
     clock: testClock,
     photoReader,
+    photoReaderOptions: photoReader ? undefined : { env: {} },
     randomInt,
   });
   const server = http.createServer(app);
