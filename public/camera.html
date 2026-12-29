@@ -6,15 +6,15 @@
   <title>Topside: Detector Camera</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
-<body data-standalone-camera="true">
+<body class="page-camera" data-standalone-camera="true">
   <div class="placard-frame">
     <div class="hazard-rail" aria-hidden="true"></div>
 
     <header class="app-header">
       <div class="app-brand">
         <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
-          <polygon points="8,2 16,2 22,8 22,16 16,22 8,22 2,16 2,8" />
-          <line x1="7" y1="12" x2="17" y2="12" />
+          <path d="M3 7h4l2-2h6l2 2h4v12H3V7z" />
+          <circle cx="12" cy="13" r="3.5" />
         </svg>
         <h1 class="app-title">Topside</h1>
       </div>
@@ -22,9 +22,15 @@
     </header>
 
     <main class="app-shell">
-      <section id="camera-section" class="card card-elevated" aria-labelledby="camera-heading">
+      <section id="camera-section" class="card camera-card" aria-labelledby="camera-heading">
         <div class="card-header">
-          <h2 id="camera-heading" class="section-title">Rear Camera</h2>
+          <div class="camera-heading-group">
+            <svg class="camera-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <rect x="2" y="6" width="14" height="12" />
+              <polygon points="16,10 22,7 22,17 16,14" />
+            </svg>
+            <h2 id="camera-heading" class="section-title">Rear Camera</h2>
+          </div>
           <span id="camera-status" class="status-pill" role="status" aria-live="polite">
             Starting camera...
           </span>
@@ -48,7 +54,11 @@
 
         <div class="action-row">
           <button id="capture-btn" type="button" class="btn btn-primary" disabled>
-            Capture Photo
+            <span>Capture Photo</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <path d="M3 7h4l2-2h6l2 2h4v12H3V7z" />
+              <circle cx="12" cy="13" r="3.5" />
+            </svg>
           </button>
         </div>
       </section>
@@ -60,7 +70,11 @@
         </p>
         <div class="action-row">
           <button id="retry-btn" type="button" class="btn btn-primary">
-            Retry Camera
+            <span>Retry Camera</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.3-5.7" />
+              <polyline points="20,4 20,9 15,9" />
+            </svg>
           </button>
         </div>
       </section>
@@ -99,7 +113,7 @@
         </dl>
 
         <div class="action-row">
-          <button id="retake-btn" type="button" class="btn btn-secondary">
+          <button id="retake-btn" type="button" class="btn btn-secondary btn-center">
             Retake Photo
           </button>
         </div>
@@ -118,7 +132,7 @@
         </p>
 
         <div class="action-row">
-          <button id="firestore-test-btn" type="button" class="btn btn-secondary">
+          <button id="firestore-test-btn" type="button" class="btn btn-secondary btn-center">
             Run Firestore Write &amp; Read Test
           </button>
         </div>

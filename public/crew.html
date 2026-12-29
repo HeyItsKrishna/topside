@@ -6,16 +6,18 @@
   <title>Topside: Crew Gas Check</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
-<body>
+<body class="page-crew">
   <div class="placard-frame">
     <div class="hazard-rail" aria-hidden="true"></div>
 
     <header class="app-header">
       <div class="app-header-row">
         <div class="app-brand">
-          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
-            <polygon points="8,2 16,2 22,8 22,16 16,22 8,22 2,16 2,8" />
-            <line x1="7" y1="12" x2="17" y2="12" />
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 11V6a1.5 1.5 0 0 0-3 0v4" />
+            <path d="M15 10V4.5a1.5 1.5 0 0 0-3 0V10" />
+            <path d="M12 10V5.5a1.5 1.5 0 0 0-3 0V11" />
+            <path d="M9 11V8a1.5 1.5 0 0 0-3 0v7a6 6 0 0 0 6 6h2a6 6 0 0 0 6-6v-4a1.5 1.5 0 0 0-3 0" />
           </svg>
           <h1 class="app-title">Topside</h1>
         </div>
@@ -24,28 +26,28 @@
       <p class="app-subtitle">Crew gas check STOP gate. Never permits entry.</p>
     </header>
 
-    <main class="app-shell">
-      <nav id="crew-step-indicator" aria-label="Gas check steps" hidden>
-        <ol class="step-bar">
-          <li id="step-type" class="step-item">
-            <span class="step-num">1</span>
-            <span class="step-label">Type</span>
-          </li>
-          <li id="step-lock" class="step-item">
-            <span class="step-num">2</span>
-            <span class="step-label">Lock</span>
-          </li>
-          <li id="step-photograph" class="step-item">
-            <span class="step-num">3</span>
-            <span class="step-label">Photograph</span>
-          </li>
-          <li id="step-result" class="step-item">
-            <span class="step-num">4</span>
-            <span class="step-label">Result</span>
-          </li>
-        </ol>
-      </nav>
+    <nav id="crew-step-indicator" class="step-nav" aria-label="Gas check steps" hidden>
+      <ol class="step-bar">
+        <li id="step-type" class="step-item">
+          <span class="step-num">1</span>
+          <span class="step-label">Type</span>
+        </li>
+        <li id="step-lock" class="step-item">
+          <span class="step-num">2</span>
+          <span class="step-label">Lock</span>
+        </li>
+        <li id="step-photograph" class="step-item">
+          <span class="step-num">3</span>
+          <span class="step-label">Photograph</span>
+        </li>
+        <li id="step-result" class="step-item">
+          <span class="step-num">4</span>
+          <span class="step-label">Result</span>
+        </li>
+      </ol>
+    </nav>
 
+    <main class="app-shell">
       <section id="auth-error-section" class="card error-card" hidden role="alert">
         <h2 class="section-title error-title">Access Error</h2>
         <p id="auth-error-message" class="error-message"></p>
@@ -56,7 +58,11 @@
         <p id="connection-error-message" class="error-message"></p>
         <div class="action-row">
           <button id="connection-retry-btn" type="button" class="btn btn-primary">
-            Retry Connection
+            <span>Retry Connection</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.3-5.7" />
+              <polyline points="20,4 20,9 15,9" />
+            </svg>
           </button>
         </div>
       </section>
@@ -67,24 +73,55 @@
         <div id="outcome-stop-stripe" class="outcome-stop-stripe" hidden aria-hidden="true"></div>
 
         <div id="outcome-banner" class="outcome-banner">
-          <h2 id="outcome-heading" class="outcome-heading"></h2>
-          <p id="outcome-sim-label" class="outcome-sim-label" hidden>TRAINING - SIMULATED CARD</p>
-
-          <div class="outcome-next-action">
-            <span class="outcome-next-action-label">Required next action</span>
-            <p id="outcome-summary" class="outcome-next-action-text"></p>
+          <div class="outcome-header-band">
+            <p id="outcome-sim-label" class="outcome-sim-label" hidden>TRAINING - SIMULATED CARD</p>
+            <div class="outcome-heading-row">
+              <svg class="outcome-icon outcome-icon-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 11V6a1.5 1.5 0 0 0-3 0v4" />
+                <path d="M15 10V4.5a1.5 1.5 0 0 0-3 0V10" />
+                <path d="M12 10V5.5a1.5 1.5 0 0 0-3 0V11" />
+                <path d="M9 11V8a1.5 1.5 0 0 0-3 0v7a6 6 0 0 0 6 6h2a6 6 0 0 0 6-6v-4a1.5 1.5 0 0 0-3 0" />
+              </svg>
+              <svg class="outcome-icon outcome-icon-recheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <polygon points="12,3 22,20 2,20" />
+                <line x1="12" y1="9" x2="12" y2="14" />
+                <rect x="11.2" y="16.5" width="1.6" height="1.6" fill="currentColor" stroke="none" />
+              </svg>
+              <svg class="outcome-icon outcome-icon-unverified" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5" />
+                <path d="M9.5 9.2a2.6 2.6 0 0 1 5 1c0 1.6-2.5 2-2.5 3.6" />
+                <rect x="11.2" y="16.4" width="1.6" height="1.6" fill="currentColor" stroke="none" />
+              </svg>
+              <svg class="outcome-icon outcome-icon-no-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5" />
+                <line x1="12" y1="11" x2="12" y2="17" />
+                <rect x="11.2" y="7" width="1.6" height="1.6" fill="currentColor" stroke="none" />
+              </svg>
+              <h2 id="outcome-heading" class="outcome-heading"></h2>
+            </div>
           </div>
 
-          <ul id="outcome-reasons" class="reason-list" hidden></ul>
+          <div class="outcome-body">
+            <ul id="outcome-reasons" class="reason-list" hidden></ul>
 
-          <p id="outcome-not-permit" class="outcome-not-permit">
-            This is not permission to enter.
-          </p>
+            <div class="outcome-next-action">
+              <span class="outcome-next-action-label">Required next action</span>
+              <p id="outcome-summary" class="outcome-next-action-text"></p>
+            </div>
+
+            <p id="outcome-not-permit" class="outcome-not-permit">
+              This is not permission to enter.
+            </p>
+          </div>
         </div>
 
         <div id="outcome-actions" class="action-row outcome-footer-actions" hidden>
           <button id="start-new-attempt-btn" type="button" class="btn btn-primary">
-            Start New Check Attempt
+            <span>Start New Check Attempt</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="13,6 19,12 13,18" />
+            </svg>
           </button>
         </div>
       </section>
@@ -106,7 +143,11 @@
 
         <div class="action-row">
           <button id="refresh-reading-btn" type="button" class="btn btn-secondary">
-            Refresh Status
+            <span>Refresh Status</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.3-5.7" />
+              <polyline points="20,4 20,9 15,9" />
+            </svg>
           </button>
         </div>
       </section>
@@ -143,7 +184,11 @@
 
           <div class="action-row form-action-row">
             <button id="review-btn" type="submit" class="btn btn-primary">
-              Review Readings
+              <span>Review Readings</span>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="13,6 19,12 13,18" />
+              </svg>
             </button>
           </div>
         </form>
@@ -180,9 +225,13 @@
 
         <div class="action-row">
           <button id="lock-btn" type="button" class="btn btn-primary">
-            Lock Readings &amp; Get 4-Digit Code
+            <span>Lock Readings &amp; Get 4-Digit Code</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
           </button>
-          <button id="edit-btn" type="button" class="btn btn-secondary">
+          <button id="edit-btn" type="button" class="btn btn-secondary btn-center">
             Edit Readings
           </button>
         </div>
@@ -194,8 +243,10 @@
         </div>
 
         <div class="control-code-box">
-          <span class="control-code-label">Single-use 4-digit verification code</span>
-          <div id="control-code-value" class="control-code-value">----</div>
+          <div class="control-code-main">
+            <span class="control-code-label">Single-use 4-digit verification code</span>
+            <div id="control-code-value" class="control-code-value">----</div>
+          </div>
           <span id="control-code-expiry" class="control-code-expiry">Expires in 5:00</span>
         </div>
 
@@ -222,7 +273,7 @@
           <p class="section-note control-code-expired">
             This verification code has expired. You may still submit the detector photo, or start a new attempt to get a fresh code.
           </p>
-          <button id="expired-new-attempt-btn" type="button" class="btn btn-secondary">
+          <button id="expired-new-attempt-btn" type="button" class="btn btn-secondary btn-center">
             Start New Attempt (Closes Old as UNVERIFIED)
           </button>
         </div>
@@ -230,9 +281,15 @@
         <p id="photo-submit-error" class="firestore-error-text" hidden role="alert"></p>
       </section>
 
-      <section id="camera-section" class="card" hidden aria-labelledby="camera-heading">
+      <section id="camera-section" class="card camera-card" hidden aria-labelledby="camera-heading">
         <div class="card-header">
-          <h2 id="camera-heading" class="section-title">Detector Camera</h2>
+          <div class="camera-heading-group">
+            <svg class="camera-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <rect x="2" y="6" width="14" height="12" />
+              <polygon points="16,10 22,7 22,17 16,14" />
+            </svg>
+            <h2 id="camera-heading" class="section-title">Detector Camera</h2>
+          </div>
           <span id="camera-status" class="status-pill" role="status" aria-live="polite">
             Starting camera...
           </span>
@@ -260,7 +317,11 @@
 
         <div class="action-row">
           <button id="capture-btn" type="button" class="btn btn-primary" disabled>
-            Capture Detector Photo
+            <span>Capture Detector Photo</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <path d="M3 7h4l2-2h6l2 2h4v12H3V7z" />
+              <circle cx="12" cy="13" r="3.5" />
+            </svg>
           </button>
         </div>
       </section>
@@ -272,7 +333,11 @@
         </p>
         <div class="action-row">
           <button id="retry-btn" type="button" class="btn btn-primary">
-            Retry Camera
+            <span>Retry Camera</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.3-5.7" />
+              <polyline points="20,4 20,9 15,9" />
+            </svg>
           </button>
         </div>
       </section>
@@ -311,9 +376,13 @@
 
         <div class="action-row">
           <button id="submit-photo-btn" type="button" class="btn btn-primary">
-            Submit Photo
+            <span>Submit Photo</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="13,6 19,12 13,18" />
+            </svg>
           </button>
-          <button id="retake-btn" type="button" class="btn btn-secondary">
+          <button id="retake-btn" type="button" class="btn btn-secondary btn-center">
             Retake Photo
           </button>
         </div>
@@ -328,7 +397,13 @@
         </p>
         <div class="action-row">
           <button id="no-monitor-btn" type="button" class="btn btn-danger">
-            No Monitor on Site: Log STOP
+            <span>No Monitor on Site: Log STOP</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 11V6a1.5 1.5 0 0 0-3 0v4" />
+              <path d="M15 10V4.5a1.5 1.5 0 0 0-3 0V10" />
+              <path d="M12 10V5.5a1.5 1.5 0 0 0-3 0V11" />
+              <path d="M9 11V8a1.5 1.5 0 0 0-3 0v7a6 6 0 0 0 6 6h2a6 6 0 0 0 6-6v-4a1.5 1.5 0 0 0-3 0" />
+            </svg>
           </button>
         </div>
         <div id="no-monitor-confirm" class="action-row" hidden>
@@ -336,9 +411,15 @@
             Confirm: this marks the entire job as final STOP and closes any open attempt.
           </p>
           <button id="no-monitor-confirm-btn" type="button" class="btn btn-danger">
-            Confirm Final STOP
+            <span>Confirm Final STOP</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 11V6a1.5 1.5 0 0 0-3 0v4" />
+              <path d="M15 10V4.5a1.5 1.5 0 0 0-3 0V10" />
+              <path d="M12 10V5.5a1.5 1.5 0 0 0-3 0V11" />
+              <path d="M9 11V8a1.5 1.5 0 0 0-3 0v7a6 6 0 0 0 6 6h2a6 6 0 0 0 6-6v-4a1.5 1.5 0 0 0-3 0" />
+            </svg>
           </button>
-          <button id="no-monitor-cancel-btn" type="button" class="btn btn-secondary">
+          <button id="no-monitor-cancel-btn" type="button" class="btn btn-secondary btn-center">
             Cancel
           </button>
         </div>

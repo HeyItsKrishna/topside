@@ -6,16 +6,16 @@
   <title>Topside: Supervisor Job View</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
-<body>
+<body class="page-supervisor">
   <div class="placard-frame placard-frame-wide">
     <div class="hazard-rail" aria-hidden="true"></div>
 
     <header class="app-header">
       <div class="app-header-row">
         <div class="app-brand">
-          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
-            <polygon points="8,2 16,2 22,8 22,16 16,22 8,22 2,16 2,8" />
-            <line x1="7" y1="12" x2="17" y2="12" />
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="12,7 12,12 16,14" />
           </svg>
           <h1 class="app-title">Topside Supervisor</h1>
         </div>
@@ -34,15 +34,47 @@
         <div class="card-header">
           <h2 id="sup-summary-heading" class="section-title">Job Summary</h2>
           <button id="sup-refresh-btn" type="button" class="btn btn-secondary btn-auto">
-            Refresh
+            <span>Refresh</span>
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.3-5.7" />
+              <polyline points="20,4 20,9 15,9" />
+            </svg>
           </button>
         </div>
 
         <div id="sup-outcome-banner" class="outcome-banner" hidden>
-          <h3 id="sup-outcome-heading" class="outcome-heading"></h3>
-          <p id="sup-sim-label" class="outcome-sim-label" hidden>TRAINING - SIMULATED CARD</p>
-          <ul id="sup-stop-reasons" class="reason-list" hidden></ul>
-          <p class="outcome-not-permit">This is not permission to enter.</p>
+          <div class="outcome-header-band">
+            <p id="sup-sim-label" class="outcome-sim-label" hidden>TRAINING - SIMULATED CARD</p>
+            <div class="outcome-heading-row">
+              <svg class="outcome-icon outcome-icon-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 11V6a1.5 1.5 0 0 0-3 0v4" />
+                <path d="M15 10V4.5a1.5 1.5 0 0 0-3 0V10" />
+                <path d="M12 10V5.5a1.5 1.5 0 0 0-3 0V11" />
+                <path d="M9 11V8a1.5 1.5 0 0 0-3 0v7a6 6 0 0 0 6 6h2a6 6 0 0 0 6-6v-4a1.5 1.5 0 0 0-3 0" />
+              </svg>
+              <svg class="outcome-icon outcome-icon-recheck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <polygon points="12,3 22,20 2,20" />
+                <line x1="12" y1="9" x2="12" y2="14" />
+                <rect x="11.2" y="16.5" width="1.6" height="1.6" fill="currentColor" stroke="none" />
+              </svg>
+              <svg class="outcome-icon outcome-icon-unverified" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5" />
+                <path d="M9.5 9.2a2.6 2.6 0 0 1 5 1c0 1.6-2.5 2-2.5 3.6" />
+                <rect x="11.2" y="16.4" width="1.6" height="1.6" fill="currentColor" stroke="none" />
+              </svg>
+              <svg class="outcome-icon outcome-icon-no-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5" />
+                <line x1="12" y1="11" x2="12" y2="17" />
+                <rect x="11.2" y="7" width="1.6" height="1.6" fill="currentColor" stroke="none" />
+              </svg>
+              <h3 id="sup-outcome-heading" class="outcome-heading"></h3>
+            </div>
+          </div>
+
+          <div class="outcome-body">
+            <ul id="sup-stop-reasons" class="reason-list" hidden></ul>
+            <p class="outcome-not-permit">This is not permission to enter.</p>
+          </div>
         </div>
 
         <dl class="meta-grid meta-grid-summary">
