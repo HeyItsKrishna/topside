@@ -7,338 +7,346 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div class="hazard-rail" aria-hidden="true"></div>
+  <div class="placard-frame">
+    <div class="hazard-rail" aria-hidden="true"></div>
 
-  <main class="app-shell">
     <header class="app-header">
       <div class="app-header-row">
-        <h1 class="app-title">Topside</h1>
+        <div class="app-brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <polygon points="8,2 16,2 22,8 22,16 16,22 8,22 2,16 2,8" />
+            <line x1="7" y1="12" x2="17" y2="12" />
+          </svg>
+          <h1 class="app-title">Topside</h1>
+        </div>
         <span id="job-status-pill" class="status-pill">Loading...</span>
       </div>
       <p class="app-subtitle">Crew gas check STOP gate. Never permits entry.</p>
     </header>
 
-    <nav id="crew-step-indicator" aria-label="Gas check steps" hidden>
-      <ol class="step-bar">
-        <li id="step-type" class="step-item">
-          <span class="step-num">1</span>
-          <span class="step-label">Type</span>
-        </li>
-        <li id="step-lock" class="step-item">
-          <span class="step-num">2</span>
-          <span class="step-label">Lock</span>
-        </li>
-        <li id="step-photograph" class="step-item">
-          <span class="step-num">3</span>
-          <span class="step-label">Photograph</span>
-        </li>
-        <li id="step-result" class="step-item">
-          <span class="step-num">4</span>
-          <span class="step-label">Result</span>
-        </li>
-      </ol>
-    </nav>
+    <main class="app-shell">
+      <nav id="crew-step-indicator" aria-label="Gas check steps" hidden>
+        <ol class="step-bar">
+          <li id="step-type" class="step-item">
+            <span class="step-num">1</span>
+            <span class="step-label">Type</span>
+          </li>
+          <li id="step-lock" class="step-item">
+            <span class="step-num">2</span>
+            <span class="step-label">Lock</span>
+          </li>
+          <li id="step-photograph" class="step-item">
+            <span class="step-num">3</span>
+            <span class="step-label">Photograph</span>
+          </li>
+          <li id="step-result" class="step-item">
+            <span class="step-num">4</span>
+            <span class="step-label">Result</span>
+          </li>
+        </ol>
+      </nav>
 
-    <section id="auth-error-section" class="card error-card" hidden role="alert">
-      <h2 class="section-title error-title">Access Error</h2>
-      <p id="auth-error-message" class="error-message"></p>
-    </section>
+      <section id="auth-error-section" class="card error-card" hidden role="alert">
+        <h2 class="section-title error-title">Access Error</h2>
+        <p id="auth-error-message" class="error-message"></p>
+      </section>
 
-    <section id="connection-error-section" class="card error-card" hidden role="alert">
-      <h2 class="section-title error-title">Connection Issue</h2>
-      <p id="connection-error-message" class="error-message"></p>
-      <div class="action-row">
-        <button id="connection-retry-btn" type="button" class="btn btn-primary">
-          Retry Connection
-        </button>
-      </div>
-    </section>
-
-    <p id="polling-warning" class="firestore-error-text" hidden role="status" aria-live="polite"></p>
-
-    <section id="outcome-section" class="card outcome-card-fullscreen" hidden aria-live="polite">
-      <div id="outcome-stop-stripe" class="outcome-stop-stripe" hidden aria-hidden="true"></div>
-
-      <div id="outcome-banner" class="outcome-banner">
-        <h2 id="outcome-heading" class="outcome-heading"></h2>
-        <p id="outcome-sim-label" class="outcome-sim-label" hidden>TRAINING - SIMULATED CARD</p>
-
-        <div class="outcome-next-action">
-          <span class="outcome-next-action-label">Required next action</span>
-          <p id="outcome-summary" class="outcome-next-action-text"></p>
-        </div>
-
-        <ul id="outcome-reasons" class="reason-list" hidden></ul>
-
-        <p id="outcome-not-permit" class="outcome-not-permit">
-          This is not permission to enter.
-        </p>
-      </div>
-
-      <div id="outcome-actions" class="action-row outcome-footer-actions" hidden>
-        <button id="start-new-attempt-btn" type="button" class="btn btn-primary">
-          Start New Check Attempt
-        </button>
-      </div>
-    </section>
-
-    <section id="reading-section" class="card reading-panel" hidden aria-live="polite">
-      <div class="card-header">
-        <h2 class="section-title">Reading Photo</h2>
-        <span class="status-pill status-warn">Comparing now</span>
-      </div>
-
-      <div class="scan-track" role="progressbar" aria-label="Reading detector photo">
-        <div class="scan-bar"></div>
-      </div>
-
-      <p class="section-note">
-        The server is reading your detector photo and comparing it against your locked readings.
-        Wait here for the result or tap Refresh Status.
-      </p>
-
-      <div class="action-row">
-        <button id="refresh-reading-btn" type="button" class="btn btn-secondary">
-          Refresh Status
-        </button>
-      </div>
-    </section>
-
-    <section id="entry-section" class="card card-elevated" hidden aria-labelledby="entry-heading">
-      <div class="card-header">
-        <h2 id="entry-heading" class="section-title">Type Gas Readings Blind</h2>
-      </div>
-      <p class="section-note">
-        Type the four values shown on your gas detector now. You will lock them before taking the photo.
-      </p>
-
-      <form id="readings-form" novalidate>
-        <div class="form-grid">
-          <div class="field-group">
-            <label for="input-o2" class="field-label">O2 (%)</label>
-            <input id="input-o2" name="o2" type="text" inputmode="decimal" autocomplete="off" class="field-input" placeholder="20.9">
-          </div>
-          <div class="field-group">
-            <label for="input-co" class="field-label">CO (ppm)</label>
-            <input id="input-co" name="co" type="text" inputmode="decimal" autocomplete="off" class="field-input" placeholder="0">
-          </div>
-          <div class="field-group">
-            <label for="input-h2s" class="field-label">H2S (ppm)</label>
-            <input id="input-h2s" name="h2s" type="text" inputmode="decimal" autocomplete="off" class="field-input" placeholder="0">
-          </div>
-          <div class="field-group">
-            <label for="input-lel" class="field-label">LEL (%LEL)</label>
-            <input id="input-lel" name="lel" type="text" inputmode="decimal" autocomplete="off" class="field-input" placeholder="0">
-          </div>
-        </div>
-
-        <p id="entry-error" class="firestore-error-text" hidden role="alert"></p>
-
-        <div class="action-row" style="margin-top: 18px;">
-          <button id="review-btn" type="submit" class="btn btn-primary">
-            Review Readings
+      <section id="connection-error-section" class="card error-card" hidden role="alert">
+        <h2 class="section-title error-title">Connection Issue</h2>
+        <p id="connection-error-message" class="error-message"></p>
+        <div class="action-row">
+          <button id="connection-retry-btn" type="button" class="btn btn-primary">
+            Retry Connection
           </button>
         </div>
-      </form>
-    </section>
+      </section>
 
-    <section id="review-section" class="card card-elevated" hidden aria-labelledby="review-heading">
-      <div class="card-header">
-        <h2 id="review-heading" class="section-title">Lock Typed Readings</h2>
-      </div>
-      <p class="section-note">
-        Check your numbers carefully. Once locked, they cannot be edited for this attempt.
-      </p>
+      <p id="polling-warning" class="firestore-error-text" hidden role="status" aria-live="polite"></p>
 
-      <dl class="meta-grid readings-grid">
-        <div class="meta-item">
-          <dt>O2 (%)</dt>
-          <dd id="review-o2">—</dd>
+      <section id="outcome-section" class="card outcome-card-fullscreen" hidden aria-live="polite">
+        <div id="outcome-stop-stripe" class="outcome-stop-stripe" hidden aria-hidden="true"></div>
+
+        <div id="outcome-banner" class="outcome-banner">
+          <h2 id="outcome-heading" class="outcome-heading"></h2>
+          <p id="outcome-sim-label" class="outcome-sim-label" hidden>TRAINING - SIMULATED CARD</p>
+
+          <div class="outcome-next-action">
+            <span class="outcome-next-action-label">Required next action</span>
+            <p id="outcome-summary" class="outcome-next-action-text"></p>
+          </div>
+
+          <ul id="outcome-reasons" class="reason-list" hidden></ul>
+
+          <p id="outcome-not-permit" class="outcome-not-permit">
+            This is not permission to enter.
+          </p>
         </div>
-        <div class="meta-item">
-          <dt>CO (ppm)</dt>
-          <dd id="review-co">—</dd>
+
+        <div id="outcome-actions" class="action-row outcome-footer-actions" hidden>
+          <button id="start-new-attempt-btn" type="button" class="btn btn-primary">
+            Start New Check Attempt
+          </button>
         </div>
-        <div class="meta-item">
-          <dt>H2S (ppm)</dt>
-          <dd id="review-h2s">—</dd>
+      </section>
+
+      <section id="reading-section" class="card reading-panel" hidden aria-live="polite">
+        <div class="card-header">
+          <h2 class="section-title">Reading Photo</h2>
+          <span class="status-pill status-unverified">Comparing now</span>
         </div>
-        <div class="meta-item">
-          <dt>LEL (%LEL)</dt>
-          <dd id="review-lel">—</dd>
+
+        <div class="scan-track" role="progressbar" aria-label="Reading detector photo">
+          <div class="scan-bar"></div>
         </div>
-      </dl>
 
-      <p id="lock-error" class="firestore-error-text" hidden role="alert"></p>
-
-      <div class="action-row">
-        <button id="lock-btn" type="button" class="btn btn-primary">
-          Lock Readings &amp; Get 4-Digit Code
-        </button>
-        <button id="edit-btn" type="button" class="btn btn-secondary">
-          Edit Readings
-        </button>
-      </div>
-    </section>
-
-    <section id="locked-section" class="card card-elevated" hidden aria-labelledby="locked-heading">
-      <div class="card-header">
-        <h2 id="locked-heading" class="section-title">Write Code &amp; Photograph Detector</h2>
-      </div>
-
-      <div class="control-code-box">
-        <span class="control-code-label">Single-use 4-digit verification code</span>
-        <div id="control-code-value" class="control-code-value">----</div>
-        <span id="control-code-expiry" class="control-code-expiry">Expires in 5:00</span>
-      </div>
-
-      <dl class="meta-grid readings-grid">
-        <div class="meta-item">
-          <dt>Locked O2</dt>
-          <dd id="locked-o2">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Locked CO</dt>
-          <dd id="locked-co">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Locked H2S</dt>
-          <dd id="locked-h2s">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Locked LEL</dt>
-          <dd id="locked-lel">—</dd>
-        </div>
-      </dl>
-
-      <div id="expired-code-actions" class="action-row" hidden>
-        <p class="section-note control-code-expired">
-          This verification code has expired. You may still submit the detector photo, or start a new attempt to get a fresh code.
-        </p>
-        <button id="expired-new-attempt-btn" type="button" class="btn btn-secondary">
-          Start New Attempt (Closes Old as UNVERIFIED)
-        </button>
-      </div>
-
-      <p id="photo-submit-error" class="firestore-error-text" hidden role="alert"></p>
-    </section>
-
-    <section id="camera-section" class="card" hidden aria-labelledby="camera-heading">
-      <div class="card-header">
-        <h2 id="camera-heading" class="section-title">Detector Camera</h2>
-        <span id="camera-status" class="status-pill" role="status" aria-live="polite">
-          Starting camera...
-        </span>
-      </div>
-
-      <p class="section-note">
-        Keep the detector display and the 4-digit code clearly inside the frame.
-      </p>
-
-      <div class="viewport-frame viewport-frame-camera">
-        <video
-          id="camera-video"
-          class="camera-video"
-          autoplay
-          playsinline
-          muted
-        ></video>
-        <div class="viewfinder-overlay" aria-hidden="true">
-          <span class="viewfinder-corner viewfinder-tl"></span>
-          <span class="viewfinder-corner viewfinder-tr"></span>
-          <span class="viewfinder-corner viewfinder-bl"></span>
-          <span class="viewfinder-corner viewfinder-br"></span>
-        </div>
-      </div>
-
-      <div class="action-row">
-        <button id="capture-btn" type="button" class="btn btn-primary" disabled>
-          Capture Detector Photo
-        </button>
-      </div>
-    </section>
-
-    <section id="camera-error" class="card error-card" hidden role="alert" aria-live="assertive">
-      <h2 id="camera-error-title" class="section-title error-title">Camera Unavailable</h2>
-      <p id="camera-error-message" class="error-message">
-        Unable to open the camera. Check browser permissions and try again.
-      </p>
-      <div class="action-row">
-        <button id="retry-btn" type="button" class="btn btn-primary">
-          Retry Camera
-        </button>
-      </div>
-    </section>
-
-    <section id="preview-section" class="card card-elevated" hidden aria-labelledby="preview-heading">
-      <div class="card-header">
-        <h2 id="preview-heading" class="section-title">Check Photo Before Submitting</h2>
-      </div>
-
-      <div class="viewport-frame preview-frame">
-        <img
-          id="preview-image"
-          class="preview-image"
-          alt="Captured gas detector preview"
-        >
-      </div>
-
-      <dl id="preview-meta" class="meta-grid">
-        <div class="meta-item">
-          <dt>File Size</dt>
-          <dd id="meta-file-size">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Output Dimensions</dt>
-          <dd id="meta-dimensions">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Original Frame</dt>
-          <dd id="meta-original-dimensions">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Format</dt>
-          <dd id="meta-format">—</dd>
-        </div>
-      </dl>
-
-      <div class="action-row">
-        <button id="submit-photo-btn" type="button" class="btn btn-primary">
-          Submit Photo
-        </button>
-        <button id="retake-btn" type="button" class="btn btn-secondary">
-          Retake Photo
-        </button>
-      </div>
-    </section>
-
-    <section id="no-monitor-section" class="card no-monitor-dock" hidden aria-labelledby="no-monitor-heading">
-      <div class="card-header">
-        <h2 id="no-monitor-heading" class="section-title">No Gas Monitor on Site?</h2>
-      </div>
-      <p class="section-note">
-        If there is no working gas monitor on site, log an immediate STOP. Do not enter.
-      </p>
-      <div class="action-row">
-        <button id="no-monitor-btn" type="button" class="btn btn-danger">
-          No Monitor on Site: Log STOP
-        </button>
-      </div>
-      <div id="no-monitor-confirm" class="action-row" hidden>
         <p class="section-note">
-          Confirm: this marks the entire job as final STOP and closes any open attempt.
+          The server is reading your detector photo and comparing it against your locked readings.
+          Wait here for the result or tap Refresh Status.
         </p>
-        <button id="no-monitor-confirm-btn" type="button" class="btn btn-danger">
-          Confirm Final STOP
-        </button>
-        <button id="no-monitor-cancel-btn" type="button" class="btn btn-secondary">
-          Cancel
-        </button>
-      </div>
-    </section>
 
-    <canvas id="capture-canvas" hidden></canvas>
-  </main>
+        <div class="action-row">
+          <button id="refresh-reading-btn" type="button" class="btn btn-secondary">
+            Refresh Status
+          </button>
+        </div>
+      </section>
+
+      <section id="entry-section" class="card card-elevated" hidden aria-labelledby="entry-heading">
+        <div class="card-header">
+          <h2 id="entry-heading" class="section-title">Type Gas Readings Blind</h2>
+        </div>
+        <p class="section-note">
+          Type the four values shown on your gas detector now. You will lock them before taking the photo.
+        </p>
+
+        <form id="readings-form" novalidate>
+          <div class="form-grid">
+            <div class="field-group">
+              <label for="input-o2" class="field-label">O2 (%)</label>
+              <input id="input-o2" name="o2" type="text" inputmode="decimal" autocomplete="off" class="field-input" placeholder="20.9">
+            </div>
+            <div class="field-group">
+              <label for="input-co" class="field-label">CO (ppm)</label>
+              <input id="input-co" name="co" type="text" inputmode="decimal" autocomplete="off" class="field-input" placeholder="0">
+            </div>
+            <div class="field-group">
+              <label for="input-h2s" class="field-label">H2S (ppm)</label>
+              <input id="input-h2s" name="h2s" type="text" inputmode="decimal" autocomplete="off" class="field-input" placeholder="0">
+            </div>
+            <div class="field-group">
+              <label for="input-lel" class="field-label">LEL (%LEL)</label>
+              <input id="input-lel" name="lel" type="text" inputmode="decimal" autocomplete="off" class="field-input" placeholder="0">
+            </div>
+          </div>
+
+          <p id="entry-error" class="firestore-error-text" hidden role="alert"></p>
+
+          <div class="action-row form-action-row">
+            <button id="review-btn" type="submit" class="btn btn-primary">
+              Review Readings
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section id="review-section" class="card card-elevated" hidden aria-labelledby="review-heading">
+        <div class="card-header">
+          <h2 id="review-heading" class="section-title">Lock Typed Readings</h2>
+        </div>
+        <p class="section-note">
+          Check your numbers carefully. Once locked, they cannot be edited for this attempt.
+        </p>
+
+        <dl class="meta-grid readings-grid">
+          <div class="meta-item">
+            <dt>O2 (%)</dt>
+            <dd id="review-o2">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>CO (ppm)</dt>
+            <dd id="review-co">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>H2S (ppm)</dt>
+            <dd id="review-h2s">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>LEL (%LEL)</dt>
+            <dd id="review-lel">—</dd>
+          </div>
+        </dl>
+
+        <p id="lock-error" class="firestore-error-text" hidden role="alert"></p>
+
+        <div class="action-row">
+          <button id="lock-btn" type="button" class="btn btn-primary">
+            Lock Readings &amp; Get 4-Digit Code
+          </button>
+          <button id="edit-btn" type="button" class="btn btn-secondary">
+            Edit Readings
+          </button>
+        </div>
+      </section>
+
+      <section id="locked-section" class="card card-elevated" hidden aria-labelledby="locked-heading">
+        <div class="card-header">
+          <h2 id="locked-heading" class="section-title">Write Code &amp; Photograph Detector</h2>
+        </div>
+
+        <div class="control-code-box">
+          <span class="control-code-label">Single-use 4-digit verification code</span>
+          <div id="control-code-value" class="control-code-value">----</div>
+          <span id="control-code-expiry" class="control-code-expiry">Expires in 5:00</span>
+        </div>
+
+        <dl class="meta-grid readings-grid">
+          <div class="meta-item">
+            <dt>Locked O2</dt>
+            <dd id="locked-o2">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Locked CO</dt>
+            <dd id="locked-co">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Locked H2S</dt>
+            <dd id="locked-h2s">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Locked LEL</dt>
+            <dd id="locked-lel">—</dd>
+          </div>
+        </dl>
+
+        <div id="expired-code-actions" class="action-row" hidden>
+          <p class="section-note control-code-expired">
+            This verification code has expired. You may still submit the detector photo, or start a new attempt to get a fresh code.
+          </p>
+          <button id="expired-new-attempt-btn" type="button" class="btn btn-secondary">
+            Start New Attempt (Closes Old as UNVERIFIED)
+          </button>
+        </div>
+
+        <p id="photo-submit-error" class="firestore-error-text" hidden role="alert"></p>
+      </section>
+
+      <section id="camera-section" class="card" hidden aria-labelledby="camera-heading">
+        <div class="card-header">
+          <h2 id="camera-heading" class="section-title">Detector Camera</h2>
+          <span id="camera-status" class="status-pill" role="status" aria-live="polite">
+            Starting camera...
+          </span>
+        </div>
+
+        <p class="section-note">
+          Keep the detector display and the 4-digit code clearly inside the frame.
+        </p>
+
+        <div class="viewport-frame viewport-frame-camera">
+          <video
+            id="camera-video"
+            class="camera-video"
+            autoplay
+            playsinline
+            muted
+          ></video>
+          <div class="viewfinder-overlay" aria-hidden="true">
+            <span class="viewfinder-corner viewfinder-tl"></span>
+            <span class="viewfinder-corner viewfinder-tr"></span>
+            <span class="viewfinder-corner viewfinder-bl"></span>
+            <span class="viewfinder-corner viewfinder-br"></span>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="capture-btn" type="button" class="btn btn-primary" disabled>
+            Capture Detector Photo
+          </button>
+        </div>
+      </section>
+
+      <section id="camera-error" class="card error-card" hidden role="alert" aria-live="assertive">
+        <h2 id="camera-error-title" class="section-title error-title">Camera Unavailable</h2>
+        <p id="camera-error-message" class="error-message">
+          Unable to open the camera. Check browser permissions and try again.
+        </p>
+        <div class="action-row">
+          <button id="retry-btn" type="button" class="btn btn-primary">
+            Retry Camera
+          </button>
+        </div>
+      </section>
+
+      <section id="preview-section" class="card card-elevated" hidden aria-labelledby="preview-heading">
+        <div class="card-header">
+          <h2 id="preview-heading" class="section-title">Check Photo Before Submitting</h2>
+        </div>
+
+        <div class="viewport-frame preview-frame">
+          <img
+            id="preview-image"
+            class="preview-image"
+            alt="Captured gas detector preview"
+          >
+        </div>
+
+        <dl id="preview-meta" class="meta-grid">
+          <div class="meta-item">
+            <dt>File Size</dt>
+            <dd id="meta-file-size">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Output Dimensions</dt>
+            <dd id="meta-dimensions">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Original Frame</dt>
+            <dd id="meta-original-dimensions">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Format</dt>
+            <dd id="meta-format">—</dd>
+          </div>
+        </dl>
+
+        <div class="action-row">
+          <button id="submit-photo-btn" type="button" class="btn btn-primary">
+            Submit Photo
+          </button>
+          <button id="retake-btn" type="button" class="btn btn-secondary">
+            Retake Photo
+          </button>
+        </div>
+      </section>
+
+      <section id="no-monitor-section" class="card no-monitor-dock" hidden aria-labelledby="no-monitor-heading">
+        <div class="card-header">
+          <h2 id="no-monitor-heading" class="section-title">No Gas Monitor on Site?</h2>
+        </div>
+        <p class="section-note">
+          If there is no working gas monitor on site, log an immediate STOP. Do not enter.
+        </p>
+        <div class="action-row">
+          <button id="no-monitor-btn" type="button" class="btn btn-danger">
+            No Monitor on Site: Log STOP
+          </button>
+        </div>
+        <div id="no-monitor-confirm" class="action-row" hidden>
+          <p class="section-note">
+            Confirm: this marks the entire job as final STOP and closes any open attempt.
+          </p>
+          <button id="no-monitor-confirm-btn" type="button" class="btn btn-danger">
+            Confirm Final STOP
+          </button>
+          <button id="no-monitor-cancel-btn" type="button" class="btn btn-secondary">
+            Cancel
+          </button>
+        </div>
+      </section>
+
+      <canvas id="capture-canvas" hidden></canvas>
+    </main>
+  </div>
 
   <script src="/image-utils.js"></script>
   <script src="/app.js"></script>

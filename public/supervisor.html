@@ -7,73 +7,81 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div class="hazard-rail" aria-hidden="true"></div>
+  <div class="placard-frame placard-frame-wide">
+    <div class="hazard-rail" aria-hidden="true"></div>
 
-  <main class="app-shell app-shell-wide">
     <header class="app-header">
       <div class="app-header-row">
-        <h1 class="app-title">Topside Supervisor</h1>
+        <div class="app-brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <polygon points="8,2 16,2 22,8 22,16 16,22 8,22 2,16 2,8" />
+            <line x1="7" y1="12" x2="17" y2="12" />
+          </svg>
+          <h1 class="app-title">Topside Supervisor</h1>
+        </div>
         <span id="sup-status-pill" class="status-pill">Loading...</span>
       </div>
       <p class="app-subtitle">Read-only pre-entry gas check timeline. STOP gate only. Never permits entry.</p>
     </header>
 
-    <section id="sup-error-section" class="card error-card" hidden role="alert">
-      <h2 class="section-title error-title">Access Error</h2>
-      <p id="sup-error-message" class="error-message"></p>
-    </section>
+    <main class="app-shell app-shell-wide">
+      <section id="sup-error-section" class="card error-card" hidden role="alert">
+        <h2 class="section-title error-title">Access Error</h2>
+        <p id="sup-error-message" class="error-message"></p>
+      </section>
 
-    <section id="sup-summary-section" class="card card-elevated" hidden aria-labelledby="sup-summary-heading">
-      <div class="card-header">
-        <h2 id="sup-summary-heading" class="section-title">Job Summary</h2>
-        <button id="sup-refresh-btn" type="button" class="btn btn-secondary btn-auto">
-          Refresh
-        </button>
-      </div>
+      <section id="sup-summary-section" class="card card-elevated" hidden aria-labelledby="sup-summary-heading">
+        <div class="card-header">
+          <h2 id="sup-summary-heading" class="section-title">Job Summary</h2>
+          <button id="sup-refresh-btn" type="button" class="btn btn-secondary btn-auto">
+            Refresh
+          </button>
+        </div>
 
-      <div id="sup-outcome-banner" class="outcome-banner" hidden>
-        <h3 id="sup-outcome-heading" class="outcome-heading"></h3>
-        <p id="sup-sim-label" class="outcome-sim-label" hidden>TRAINING - SIMULATED CARD</p>
-        <ul id="sup-stop-reasons" class="reason-list" hidden></ul>
-        <p class="outcome-not-permit">This is not permission to enter.</p>
-      </div>
+        <div id="sup-outcome-banner" class="outcome-banner" hidden>
+          <h3 id="sup-outcome-heading" class="outcome-heading"></h3>
+          <p id="sup-sim-label" class="outcome-sim-label" hidden>TRAINING - SIMULATED CARD</p>
+          <ul id="sup-stop-reasons" class="reason-list" hidden></ul>
+          <p class="outcome-not-permit">This is not permission to enter.</p>
+        </div>
 
-      <dl class="meta-grid meta-grid-summary">
-        <div class="meta-item">
-          <dt>Job ID</dt>
-          <dd id="sup-job-id">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Job Status</dt>
-          <dd id="sup-job-status">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Current Result</dt>
-          <dd id="sup-latest-outcome">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Attempts</dt>
-          <dd id="sup-attempt-count">0</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Opened At</dt>
-          <dd id="sup-created-at">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Stopped At</dt>
-          <dd id="sup-stopped-at">—</dd>
-        </div>
-      </dl>
-    </section>
+        <dl class="meta-grid meta-grid-summary">
+          <div class="meta-item">
+            <dt>Job ID</dt>
+            <dd id="sup-job-id">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Job Status</dt>
+            <dd id="sup-job-status">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Current Result</dt>
+            <dd id="sup-latest-outcome">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Attempts</dt>
+            <dd id="sup-attempt-count">0</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Opened At</dt>
+            <dd id="sup-created-at">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Stopped At</dt>
+            <dd id="sup-stopped-at">—</dd>
+          </div>
+        </dl>
+      </section>
 
-    <section id="sup-attempts-section" class="card" hidden aria-labelledby="sup-attempts-heading">
-      <div class="card-header">
-        <h2 id="sup-attempts-heading" class="section-title">Attempt Timeline</h2>
-      </div>
-      <p id="sup-no-attempts" class="section-note">No crew attempts recorded yet.</p>
-      <div id="sup-attempts-list" class="attempt-list"></div>
-    </section>
-  </main>
+      <section id="sup-attempts-section" class="card" hidden aria-labelledby="sup-attempts-heading">
+        <div class="card-header">
+          <h2 id="sup-attempts-heading" class="section-title">Attempt Timeline</h2>
+        </div>
+        <p id="sup-no-attempts" class="section-note">No crew attempts recorded yet.</p>
+        <div id="sup-attempts-list" class="attempt-list"></div>
+      </section>
+    </main>
+  </div>
 
   <script src="/supervisor.js" defer></script>
 </body>

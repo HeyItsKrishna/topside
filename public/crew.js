@@ -168,6 +168,17 @@
       }
     }
 
+    function syncStopMode(active) {
+      if (!document.body || !document.body.classList) {
+        return;
+      }
+      if (isStopJob(currentJob)) {
+        document.body.classList.add('is-stop-mode');
+        return;
+      }
+      document.body.classList.toggle('is-stop-mode', Boolean(active));
+    }
+
     function hideAllWorkSections() {
       outcomeSection.hidden = true;
       readingSection.hidden = true;
@@ -175,6 +186,7 @@
       reviewSection.hidden = true;
       lockedSection.hidden = true;
       noMonitorSection.hidden = true;
+      syncStopMode(false);
     }
 
     function updateStepIndicator(activeStage, outcome) {
@@ -285,24 +297,28 @@
       if (outcomeSimLabel) outcomeSimLabel.hidden = true;
 
       if (outcome === 'STOP') {
+        syncStopMode(true);
         outcomeSection.className = 'card outcome-card-fullscreen outcome-shell-stop';
         outcomeBanner.classList.add('outcome-stop');
         if (outcomeStopStripe) outcomeStopStripe.hidden = false;
         outcomeHeading.textContent = 'STOP';
         outcomeSummary.textContent = 'Do not enter. Tell your supervisor.';
       } else if (outcome === 'RECHECK') {
+        syncStopMode(false);
         outcomeSection.className = 'card outcome-card-fullscreen outcome-shell-recheck';
         outcomeBanner.classList.add('outcome-recheck');
         outcomeHeading.textContent = 'RECHECK';
         outcomeSummary.textContent =
           'Do not enter. Check the detector and take a new reading.';
       } else if (outcome === 'UNVERIFIED') {
+        syncStopMode(false);
         outcomeSection.className = 'card outcome-card-fullscreen outcome-shell-unverified';
         outcomeBanner.classList.add('outcome-unverified');
         outcomeHeading.textContent = 'UNVERIFIED';
         outcomeSummary.textContent =
           'Do not enter. The photo was not verified. Check again.';
       } else if (outcome === 'NO STOP FOUND') {
+        syncStopMode(false);
         const label = outcomeLabel || 'TRAINING - SIMULATED CARD';
         outcomeSection.className = 'card outcome-card-fullscreen outcome-shell-no-stop';
         outcomeBanner.classList.add('outcome-no-stop');
@@ -399,7 +415,8 @@
       if (pollingWarning) pollingWarning.hidden = true;
       clearTimers();
 
-      if (job.status === 'STOP') {
+      if (isStopJob(job)) {
+        syncStopMode(true);
         jobStatusPill.textContent = 'STOP';
         jobStatusPill.className = 'status-pill status-stop';
       } else if (job.activeAttempt && job.activeAttempt.state === 'LOCKED') {
@@ -407,7 +424,7 @@
         jobStatusPill.className = 'status-pill status-ready';
       } else if (job.activeAttempt && job.activeAttempt.readingInProgress) {
         jobStatusPill.textContent = 'Reading Photo';
-        jobStatusPill.className = 'status-pill status-warn';
+        jobStatusPill.className = 'status-pill status-unverified';
       } else if (job.latestOutcome) {
         jobStatusPill.textContent = job.latestOutcome;
         if (job.latestOutcome === 'NO STOP FOUND') {
@@ -423,7 +440,7 @@
       }
 
       // 1. STOP is final for the entire job
-      if (job.status === 'STOP') {
+      if (isStopJob(job)) {
         startingNewAttempt = false;
         draftTyped = null;
         camera.hideAll();

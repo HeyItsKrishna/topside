@@ -25,6 +25,19 @@
   const noAttemptsEl = document.getElementById('sup-no-attempts');
   const attemptsListEl = document.getElementById('sup-attempts-list');
 
+  let jobIsStop = false;
+
+  function syncStopMode(active) {
+    if (!document.body || !document.body.classList) {
+      return;
+    }
+    if (jobIsStop) {
+      document.body.classList.add('is-stop-mode');
+      return;
+    }
+    document.body.classList.toggle('is-stop-mode', Boolean(active));
+  }
+
   const PLAIN_DECIMAL_RE = /^-?\d{1,6}(?:\.\d{1,6})?$/;
 
   const GAS_CHANNELS = [
@@ -62,7 +75,7 @@
     if (outcome === 'UNVERIFIED') return 'status-pill status-unverified';
     if (outcome === 'NO STOP FOUND') return 'status-pill status-neutral';
     if (state === 'LOCKED') return 'status-pill status-ready';
-    if (state === 'READING') return 'status-pill status-warn';
+    if (state === 'READING') return 'status-pill status-unverified';
     return 'status-pill';
   }
 
@@ -400,7 +413,9 @@
 
     if (simLabelEl) simLabelEl.hidden = true;
 
-    if (job.status === 'STOP') {
+    if (job.status === 'STOP' || job.latestOutcome === 'STOP') {
+      jobIsStop = true;
+      syncStopMode(true);
       outcomeBanner.className = bannerClassForOutcome('STOP');
       outcomeHeading.textContent = 'JOB RESULT: STOP';
       stopReasonsList.textContent = '';
@@ -415,6 +430,7 @@
       stopReasonsList.hidden = stopReasonsList.childElementCount === 0;
       outcomeBanner.hidden = false;
     } else if (job.latestOutcome) {
+      syncStopMode(false);
       outcomeBanner.className = bannerClassForOutcome(job.latestOutcome);
       outcomeHeading.textContent = `CURRENT RESULT: ${job.latestOutcome}`;
       if (job.latestOutcome === 'NO STOP FOUND' && simLabelEl) {
@@ -424,6 +440,7 @@
       stopReasonsList.hidden = true;
       outcomeBanner.hidden = false;
     } else {
+      syncStopMode(false);
       outcomeBanner.hidden = true;
     }
 

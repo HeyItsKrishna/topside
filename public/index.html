@@ -7,167 +7,175 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div class="hazard-rail" aria-hidden="true"></div>
+  <div class="placard-frame">
+    <div class="hazard-rail" aria-hidden="true"></div>
 
-  <main class="app-shell">
     <header class="app-header">
-      <h1 class="app-title">Topside</h1>
+      <div class="app-brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+          <polygon points="8,2 16,2 22,8 22,16 16,22 8,22 2,16 2,8" />
+          <line x1="7" y1="12" x2="17" y2="12" />
+        </svg>
+        <h1 class="app-title">Topside</h1>
+      </div>
       <p class="app-subtitle">
         Pre-entry gas check STOP gate before sewer and septic work. Never permits entry.
       </p>
     </header>
 
-    <section class="card story-strip" aria-labelledby="how-it-works-heading">
-      <h2 id="how-it-works-heading" class="story-headline">
-        Type it blind. Photograph it. The server compares.
-      </h2>
+    <main class="app-shell">
+      <section class="card story-strip" aria-labelledby="how-it-works-heading">
+        <h2 id="how-it-works-heading" class="story-headline">
+          Type it blind. Photograph it. The server compares.
+        </h2>
 
-      <ol class="story-steps">
-        <li class="story-step">
-          <span class="story-step-num" aria-hidden="true">1</span>
-          <div>
-            <p class="story-step-title">Type it blind</p>
-            <p class="story-step-desc">Crew lead types the detector readings and locks them to get a 4-digit code.</p>
-          </div>
-        </li>
-        <li class="story-step">
-          <span class="story-step-num" aria-hidden="true">2</span>
-          <div>
-            <p class="story-step-title">Photograph it</p>
-            <p class="story-step-desc">Crew photographs the live detector display alongside the 4-digit code.</p>
-          </div>
-        </li>
-        <li class="story-step">
-          <span class="story-step-num" aria-hidden="true">3</span>
-          <div>
-            <p class="story-step-title">The server compares</p>
-            <p class="story-step-desc">Fixed server rules check limits and mismatches. Topside never permits entry.</p>
-          </div>
-        </li>
-      </ol>
-    </section>
+        <ol class="story-steps">
+          <li class="story-step">
+            <span class="story-step-num" aria-hidden="true">1</span>
+            <div>
+              <p class="story-step-title">Type it blind</p>
+              <p class="story-step-desc">Crew lead types the detector readings and locks them to get a 4-digit code.</p>
+            </div>
+          </li>
+          <li class="story-step">
+            <span class="story-step-num" aria-hidden="true">2</span>
+            <div>
+              <p class="story-step-title">Photograph it</p>
+              <p class="story-step-desc">Crew photographs the live detector display alongside the 4-digit code.</p>
+            </div>
+          </li>
+          <li class="story-step">
+            <span class="story-step-num" aria-hidden="true">3</span>
+            <div>
+              <p class="story-step-title">The server compares</p>
+              <p class="story-step-desc">Fixed server rules check limits and mismatches. Topside never permits entry.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
 
-    <section class="card card-elevated" aria-labelledby="open-job-heading">
-      <div class="card-header">
-        <h2 id="open-job-heading" class="section-title">Open a New Job</h2>
-      </div>
-
-      <p class="section-note">
-        Generate one crew link for the phone on site and one read-only supervisor link.
-        Both links are shown once and are not stored in plaintext.
-      </p>
-
-      <div class="action-row">
-        <button id="create-job-btn" type="button" class="btn btn-primary">
-          Open New Job
-        </button>
-      </div>
-
-      <p id="create-job-error" class="firestore-error-text" hidden role="alert"></p>
-    </section>
-
-    <section id="links-section" class="card card-elevated" hidden aria-labelledby="links-heading">
-      <div class="card-header">
-        <h2 id="links-heading" class="section-title">Job Links (Shown Once)</h2>
-      </div>
-
-      <p class="section-note">
-        Copy both links now. Once you leave or refresh this page, these access links cannot be retrieved again.
-      </p>
-
-      <div class="link-block">
-        <div class="link-label-row">
-          <span class="link-label">Crew Link (Phone)</span>
-          <span id="copy-crew-status" class="copy-status" aria-live="polite"></span>
+      <section class="card card-elevated" aria-labelledby="open-job-heading">
+        <div class="card-header">
+          <h2 id="open-job-heading" class="section-title">Open a New Job</h2>
         </div>
-        <code id="crew-link-text" class="link-code"></code>
-        <div class="action-row action-row-inline">
-          <button id="copy-crew-btn" type="button" class="btn btn-primary">
-            Copy Crew Link
+
+        <p class="section-note">
+          Generate one crew link for the phone on site and one read-only supervisor link.
+          Both links are shown once and are not stored in plaintext.
+        </p>
+
+        <div class="action-row">
+          <button id="create-job-btn" type="button" class="btn btn-primary">
+            Open New Job
           </button>
-          <a id="open-crew-link" class="btn btn-secondary btn-link" href="#" rel="noopener">
-            Open Crew View
-          </a>
         </div>
-      </div>
 
-      <div class="link-block">
-        <div class="link-label-row">
-          <span class="link-label">Supervisor Link (Review)</span>
-          <span id="copy-supervisor-status" class="copy-status" aria-live="polite"></span>
+        <p id="create-job-error" class="firestore-error-text" hidden role="alert"></p>
+      </section>
+
+      <section id="links-section" class="card card-elevated" hidden aria-labelledby="links-heading">
+        <div class="card-header">
+          <h2 id="links-heading" class="section-title">Job Links (Shown Once)</h2>
         </div>
-        <code id="supervisor-link-text" class="link-code"></code>
-        <div class="action-row action-row-inline">
-          <button id="copy-supervisor-btn" type="button" class="btn btn-primary">
-            Copy Supervisor Link
+
+        <p class="section-note">
+          Copy both links now. Once you leave or refresh this page, these access links cannot be retrieved again.
+        </p>
+
+        <div class="link-block">
+          <div class="link-label-row">
+            <span class="link-label">Crew Link (Phone)</span>
+            <span id="copy-crew-status" class="copy-status" aria-live="polite"></span>
+          </div>
+          <code id="crew-link-text" class="link-code"></code>
+          <div class="action-row action-row-inline">
+            <button id="copy-crew-btn" type="button" class="btn btn-primary">
+              Copy Crew Link
+            </button>
+            <a id="open-crew-link" class="btn btn-secondary btn-link" href="#" rel="noopener">
+              Open Crew View
+            </a>
+          </div>
+        </div>
+
+        <div class="link-block">
+          <div class="link-label-row">
+            <span class="link-label">Supervisor Link (Review)</span>
+            <span id="copy-supervisor-status" class="copy-status" aria-live="polite"></span>
+          </div>
+          <code id="supervisor-link-text" class="link-code"></code>
+          <div class="action-row action-row-inline">
+            <button id="copy-supervisor-btn" type="button" class="btn btn-primary">
+              Copy Supervisor Link
+            </button>
+            <a id="open-supervisor-link" class="btn btn-secondary btn-link" href="#" rel="noopener">
+              Open Supervisor View
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="tools-heading">
+        <div class="card-header">
+          <h2 id="tools-heading" class="section-title">Camera Check</h2>
+        </div>
+        <p class="section-note">
+          Test live rear camera capture without opening a job.
+        </p>
+        <div class="action-row">
+          <a class="btn btn-secondary btn-link" href="/camera">Open Standalone Camera Test</a>
+        </div>
+      </section>
+
+      <section id="firestore-section" class="card" hidden aria-labelledby="firestore-heading">
+        <div class="card-header">
+          <h2 id="firestore-heading" class="section-title">Firestore Connectivity Test</h2>
+          <span id="firestore-status" class="status-pill" role="status" aria-live="polite">
+            Not run
+          </span>
+        </div>
+
+        <p class="section-note">
+          Local test only: writes a document to <code>(default)</code> Firestore, reads it back, and removes it.
+        </p>
+
+        <div class="action-row">
+          <button id="firestore-test-btn" type="button" class="btn btn-secondary">
+            Run Firestore Write &amp; Read Test
           </button>
-          <a id="open-supervisor-link" class="btn btn-secondary btn-link" href="#" rel="noopener">
-            Open Supervisor View
-          </a>
         </div>
-      </div>
-    </section>
 
-    <section class="card" aria-labelledby="tools-heading">
-      <div class="card-header">
-        <h2 id="tools-heading" class="section-title">Camera Check</h2>
-      </div>
-      <p class="section-note">
-        Test live rear camera capture without opening a job.
-      </p>
-      <div class="action-row">
-        <a class="btn btn-secondary btn-link" href="/camera">Open Standalone Camera Test</a>
-      </div>
-    </section>
+        <dl id="firestore-result" class="meta-grid" hidden>
+          <div class="meta-item">
+            <dt>Database</dt>
+            <dd id="fs-database">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Document ID</dt>
+            <dd id="fs-doc-id">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Written Timestamp</dt>
+            <dd id="fs-written-at">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Read-Back Verified</dt>
+            <dd id="fs-readback">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Cleaned Up</dt>
+            <dd id="fs-cleanup">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Duration</dt>
+            <dd id="fs-duration">—</dd>
+          </div>
+        </dl>
 
-    <section id="firestore-section" class="card" hidden aria-labelledby="firestore-heading">
-      <div class="card-header">
-        <h2 id="firestore-heading" class="section-title">Firestore Connectivity Test</h2>
-        <span id="firestore-status" class="status-pill" role="status" aria-live="polite">
-          Not run
-        </span>
-      </div>
-
-      <p class="section-note">
-        Local test only: writes a document to <code>(default)</code> Firestore, reads it back, and removes it.
-      </p>
-
-      <div class="action-row">
-        <button id="firestore-test-btn" type="button" class="btn btn-secondary">
-          Run Firestore Write &amp; Read Test
-        </button>
-      </div>
-
-      <dl id="firestore-result" class="meta-grid" hidden>
-        <div class="meta-item">
-          <dt>Database</dt>
-          <dd id="fs-database">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Document ID</dt>
-          <dd id="fs-doc-id">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Written Timestamp</dt>
-          <dd id="fs-written-at">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Read-Back Verified</dt>
-          <dd id="fs-readback">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Cleaned Up</dt>
-          <dd id="fs-cleanup">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Duration</dt>
-          <dd id="fs-duration">—</dd>
-        </div>
-      </dl>
-
-      <p id="firestore-error" class="firestore-error-text" hidden role="alert"></p>
-    </section>
-  </main>
+        <p id="firestore-error" class="firestore-error-text" hidden role="alert"></p>
+      </section>
+    </main>
+  </div>
 
   <script src="/home.js" defer></script>
 </body>

@@ -7,147 +7,155 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body data-standalone-camera="true">
-  <div class="hazard-rail" aria-hidden="true"></div>
+  <div class="placard-frame">
+    <div class="hazard-rail" aria-hidden="true"></div>
 
-  <main class="app-shell">
     <header class="app-header">
-      <h1 class="app-title">Topside</h1>
+      <div class="app-brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+          <polygon points="8,2 16,2 22,8 22,16 16,22 8,22 2,16 2,8" />
+          <line x1="7" y1="12" x2="17" y2="12" />
+        </svg>
+        <h1 class="app-title">Topside</h1>
+      </div>
       <p class="app-subtitle">Live in-app detector photo capture test</p>
     </header>
 
-    <section id="camera-section" class="card card-elevated" aria-labelledby="camera-heading">
-      <div class="card-header">
-        <h2 id="camera-heading" class="section-title">Rear Camera</h2>
-        <span id="camera-status" class="status-pill" role="status" aria-live="polite">
-          Starting camera...
-        </span>
-      </div>
-
-      <div class="viewport-frame viewport-frame-camera">
-        <video
-          id="camera-video"
-          class="camera-video"
-          autoplay
-          playsinline
-          muted
-        ></video>
-        <div class="viewfinder-overlay" aria-hidden="true">
-          <span class="viewfinder-corner viewfinder-tl"></span>
-          <span class="viewfinder-corner viewfinder-tr"></span>
-          <span class="viewfinder-corner viewfinder-bl"></span>
-          <span class="viewfinder-corner viewfinder-br"></span>
+    <main class="app-shell">
+      <section id="camera-section" class="card card-elevated" aria-labelledby="camera-heading">
+        <div class="card-header">
+          <h2 id="camera-heading" class="section-title">Rear Camera</h2>
+          <span id="camera-status" class="status-pill" role="status" aria-live="polite">
+            Starting camera...
+          </span>
         </div>
-      </div>
 
-      <div class="action-row">
-        <button id="capture-btn" type="button" class="btn btn-primary" disabled>
-          Capture Photo
-        </button>
-      </div>
-    </section>
-
-    <section id="camera-error" class="card error-card" hidden role="alert" aria-live="assertive">
-      <h2 id="camera-error-title" class="section-title error-title">Camera Unavailable</h2>
-      <p id="camera-error-message" class="error-message">
-        Unable to open the camera. Check browser permissions and try again.
-      </p>
-      <div class="action-row">
-        <button id="retry-btn" type="button" class="btn btn-primary">
-          Retry Camera
-        </button>
-      </div>
-    </section>
-
-    <section id="preview-section" class="card card-elevated" hidden aria-labelledby="preview-heading">
-      <div class="card-header">
-        <h2 id="preview-heading" class="section-title">Captured Preview</h2>
-        <span class="status-pill status-ready">Resized in browser</span>
-      </div>
-
-      <div class="viewport-frame preview-frame">
-        <img
-          id="preview-image"
-          class="preview-image"
-          alt="Captured gas detector preview"
-        >
-      </div>
-
-      <dl id="preview-meta" class="meta-grid">
-        <div class="meta-item">
-          <dt>File Size</dt>
-          <dd id="meta-file-size">—</dd>
+        <div class="viewport-frame viewport-frame-camera">
+          <video
+            id="camera-video"
+            class="camera-video"
+            autoplay
+            playsinline
+            muted
+          ></video>
+          <div class="viewfinder-overlay" aria-hidden="true">
+            <span class="viewfinder-corner viewfinder-tl"></span>
+            <span class="viewfinder-corner viewfinder-tr"></span>
+            <span class="viewfinder-corner viewfinder-bl"></span>
+            <span class="viewfinder-corner viewfinder-br"></span>
+          </div>
         </div>
-        <div class="meta-item">
-          <dt>Output Dimensions</dt>
-          <dd id="meta-dimensions">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Original Frame</dt>
-          <dd id="meta-original-dimensions">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Format</dt>
-          <dd id="meta-format">—</dd>
-        </div>
-      </dl>
 
-      <div class="action-row">
-        <button id="retake-btn" type="button" class="btn btn-secondary">
-          Retake Photo
-        </button>
-      </div>
-    </section>
-
-    <section id="firestore-section" class="card" hidden aria-labelledby="firestore-heading">
-      <div class="card-header">
-        <h2 id="firestore-heading" class="section-title">Firestore Connectivity Test</h2>
-        <span id="firestore-status" class="status-pill" role="status" aria-live="polite">
-          Not run
-        </span>
-      </div>
-
-      <p class="section-note">
-        Local test only: writes a document to <code>(default)</code> Firestore, reads it back, and removes it.
-      </p>
-
-      <div class="action-row">
-        <button id="firestore-test-btn" type="button" class="btn btn-secondary">
-          Run Firestore Write &amp; Read Test
-        </button>
-      </div>
-
-      <dl id="firestore-result" class="meta-grid" hidden>
-        <div class="meta-item">
-          <dt>Database</dt>
-          <dd id="fs-database">—</dd>
+        <div class="action-row">
+          <button id="capture-btn" type="button" class="btn btn-primary" disabled>
+            Capture Photo
+          </button>
         </div>
-        <div class="meta-item">
-          <dt>Document ID</dt>
-          <dd id="fs-doc-id">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Written Timestamp</dt>
-          <dd id="fs-written-at">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Read-Back Verified</dt>
-          <dd id="fs-readback">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Cleaned Up</dt>
-          <dd id="fs-cleanup">—</dd>
-        </div>
-        <div class="meta-item">
-          <dt>Duration</dt>
-          <dd id="fs-duration">—</dd>
-        </div>
-      </dl>
+      </section>
 
-      <p id="firestore-error" class="firestore-error-text" hidden role="alert"></p>
-    </section>
+      <section id="camera-error" class="card error-card" hidden role="alert" aria-live="assertive">
+        <h2 id="camera-error-title" class="section-title error-title">Camera Unavailable</h2>
+        <p id="camera-error-message" class="error-message">
+          Unable to open the camera. Check browser permissions and try again.
+        </p>
+        <div class="action-row">
+          <button id="retry-btn" type="button" class="btn btn-primary">
+            Retry Camera
+          </button>
+        </div>
+      </section>
 
-    <canvas id="capture-canvas" hidden></canvas>
-  </main>
+      <section id="preview-section" class="card card-elevated" hidden aria-labelledby="preview-heading">
+        <div class="card-header">
+          <h2 id="preview-heading" class="section-title">Captured Preview</h2>
+          <span class="status-pill status-ready">Resized in browser</span>
+        </div>
+
+        <div class="viewport-frame preview-frame">
+          <img
+            id="preview-image"
+            class="preview-image"
+            alt="Captured gas detector preview"
+          >
+        </div>
+
+        <dl id="preview-meta" class="meta-grid">
+          <div class="meta-item">
+            <dt>File Size</dt>
+            <dd id="meta-file-size">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Output Dimensions</dt>
+            <dd id="meta-dimensions">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Original Frame</dt>
+            <dd id="meta-original-dimensions">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Format</dt>
+            <dd id="meta-format">—</dd>
+          </div>
+        </dl>
+
+        <div class="action-row">
+          <button id="retake-btn" type="button" class="btn btn-secondary">
+            Retake Photo
+          </button>
+        </div>
+      </section>
+
+      <section id="firestore-section" class="card" hidden aria-labelledby="firestore-heading">
+        <div class="card-header">
+          <h2 id="firestore-heading" class="section-title">Firestore Connectivity Test</h2>
+          <span id="firestore-status" class="status-pill" role="status" aria-live="polite">
+            Not run
+          </span>
+        </div>
+
+        <p class="section-note">
+          Local test only: writes a document to <code>(default)</code> Firestore, reads it back, and removes it.
+        </p>
+
+        <div class="action-row">
+          <button id="firestore-test-btn" type="button" class="btn btn-secondary">
+            Run Firestore Write &amp; Read Test
+          </button>
+        </div>
+
+        <dl id="firestore-result" class="meta-grid" hidden>
+          <div class="meta-item">
+            <dt>Database</dt>
+            <dd id="fs-database">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Document ID</dt>
+            <dd id="fs-doc-id">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Written Timestamp</dt>
+            <dd id="fs-written-at">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Read-Back Verified</dt>
+            <dd id="fs-readback">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Cleaned Up</dt>
+            <dd id="fs-cleanup">—</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Duration</dt>
+            <dd id="fs-duration">—</dd>
+          </div>
+        </dl>
+
+        <p id="firestore-error" class="firestore-error-text" hidden role="alert"></p>
+      </section>
+
+      <canvas id="capture-canvas" hidden></canvas>
+    </main>
+  </div>
 
   <script src="/image-utils.js"></script>
   <script src="/app.js" defer></script>
