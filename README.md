@@ -2,6 +2,10 @@
 
 Topside is a pre-entry gas check **STOP gate** for sewer and septic work. A crew lead uses the phone view to record four-gas detector readings and capture a live photo of the detector display; a supervisor uses a separate read-only link to review the attempt timeline.
 
+**Live demo:** https://topside-873596677524.asia-south1.run.app
+
+Demo only, with simulated sample cards (see below). It never permits entry.
+
 > **Important Notices**
 > - **Topside never permits entry.** It is a STOP gate only and is never an entry permit. Even a `NO STOP FOUND` result is not permission to enter any space.
 > - **Not a certified safety system.** This software is not certified, validated, or approved as a life-critical or industrial safety system.
