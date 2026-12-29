@@ -76,6 +76,13 @@
     const token = window.location.hash ? window.location.hash.slice(1).trim() : '';
 
     const jobStatusPill = document.getElementById('job-status-pill');
+    const stepIndicator = document.getElementById('crew-step-indicator');
+    const stepItems = [
+      { key: 'type', el: document.getElementById('step-type') },
+      { key: 'lock', el: document.getElementById('step-lock') },
+      { key: 'photograph', el: document.getElementById('step-photograph') },
+      { key: 'result', el: document.getElementById('step-result') },
+    ];
     const authErrorSection = document.getElementById('auth-error-section');
     const authErrorMessage = document.getElementById('auth-error-message');
     const connectionErrorSection = document.getElementById('connection-error-section');
@@ -84,8 +91,10 @@
     const pollingWarning = document.getElementById('polling-warning');
 
     const outcomeSection = document.getElementById('outcome-section');
+    const outcomeStopStripe = document.getElementById('outcome-stop-stripe');
     const outcomeBanner = document.getElementById('outcome-banner');
     const outcomeHeading = document.getElementById('outcome-heading');
+    const outcomeSimLabel = document.getElementById('outcome-sim-label');
     const outcomeSummary = document.getElementById('outcome-summary');
     const outcomeReasons = document.getElementById('outcome-reasons');
     const outcomeActions = document.getElementById('outcome-actions');
@@ -168,11 +177,47 @@
       noMonitorSection.hidden = true;
     }
 
+    function updateStepIndicator(activeStage, outcome) {
+      if (!stepIndicator) {
+        return;
+      }
+      if (!activeStage) {
+        stepIndicator.hidden = true;
+        return;
+      }
+
+      stepIndicator.hidden = false;
+      const activeIdx = stepItems.findIndex((item) => item.key === activeStage);
+      for (let i = 0; i < stepItems.length; i += 1) {
+        const el = stepItems[i].el;
+        if (!el) continue;
+
+        if (i < activeIdx) {
+          el.className = 'step-item is-done';
+        } else if (i === activeIdx) {
+          if (activeStage === 'result' && outcome === 'STOP') {
+            el.className = 'step-item is-active is-active-stop';
+          } else if (activeStage === 'result' && outcome === 'RECHECK') {
+            el.className = 'step-item is-active is-active-recheck';
+          } else if (activeStage === 'result' && outcome === 'UNVERIFIED') {
+            el.className = 'step-item is-active is-active-unverified';
+          } else if (activeStage === 'result' && outcome === 'NO STOP FOUND') {
+            el.className = 'step-item is-active is-active-no-stop';
+          } else {
+            el.className = 'step-item is-active';
+          }
+        } else {
+          el.className = 'step-item';
+        }
+      }
+    }
+
     function showAuthError(message) {
       clearTimers();
       camera.hideAll();
       cameraActiveForAttemptId = null;
       hideAllWorkSections();
+      updateStepIndicator(null);
       if (connectionErrorSection) connectionErrorSection.hidden = true;
       if (pollingWarning) pollingWarning.hidden = true;
       jobStatusPill.textContent = 'Unavailable';
@@ -196,6 +241,7 @@
       camera.hideAll();
       cameraActiveForAttemptId = null;
       hideAllWorkSections();
+      updateStepIndicator(null);
       authErrorSection.hidden = true;
       if (pollingWarning) pollingWarning.hidden = true;
       jobStatusPill.textContent = 'Connection issue';
@@ -235,29 +281,41 @@
 
     function renderOutcomeBanner(outcome, reasons, showNewAttemptButton, outcomeLabel) {
       outcomeBanner.className = 'outcome-banner';
+      if (outcomeStopStripe) outcomeStopStripe.hidden = true;
+      if (outcomeSimLabel) outcomeSimLabel.hidden = true;
+
       if (outcome === 'STOP') {
+        outcomeSection.className = 'card outcome-card-fullscreen outcome-shell-stop';
         outcomeBanner.classList.add('outcome-stop');
-        outcomeHeading.textContent = 'STOP — DO NOT ENTER';
-        outcomeSummary.textContent =
-          'This job is locked at STOP. No further checks are allowed on this job.';
+        if (outcomeStopStripe) outcomeStopStripe.hidden = false;
+        outcomeHeading.textContent = 'STOP';
+        outcomeSummary.textContent = 'Do not enter. Tell your supervisor.';
       } else if (outcome === 'RECHECK') {
+        outcomeSection.className = 'card outcome-card-fullscreen outcome-shell-recheck';
         outcomeBanner.classList.add('outcome-recheck');
-        outcomeHeading.textContent = 'RECHECK REQUIRED';
+        outcomeHeading.textContent = 'RECHECK';
         outcomeSummary.textContent =
-          'Do not enter. Start a new check attempt with fresh readings and a new 4-digit code.';
+          'Do not enter. Check the detector and take a new reading.';
       } else if (outcome === 'UNVERIFIED') {
+        outcomeSection.className = 'card outcome-card-fullscreen outcome-shell-unverified';
         outcomeBanner.classList.add('outcome-unverified');
-        outcomeHeading.textContent = 'UNVERIFIED — CHECK INCOMPLETE';
+        outcomeHeading.textContent = 'UNVERIFIED';
         outcomeSummary.textContent =
-          'The check could not finish. UNVERIFIED is never a pass. Start a new attempt to recheck.';
+          'Do not enter. The photo was not verified. Check again.';
       } else if (outcome === 'NO STOP FOUND') {
         const label = outcomeLabel || 'TRAINING - SIMULATED CARD';
+        outcomeSection.className = 'card outcome-card-fullscreen outcome-shell-no-stop';
         outcomeBanner.classList.add('outcome-no-stop');
-        outcomeHeading.textContent = `NO STOP FOUND — ${label}`;
+        outcomeHeading.textContent = 'NO STOP FOUND';
+        if (outcomeSimLabel) {
+          outcomeSimLabel.textContent = label;
+          outcomeSimLabel.hidden = false;
+        }
         outcomeSummary.textContent =
-          'No stop condition was found for this check. Topside is a STOP gate only and does not grant permission to enter.';
+          'Follow your site entry procedure. This app does not permit entry.';
       }
 
+      updateStepIndicator('result', outcome);
       populateReasons(reasons, outcome);
       outcomeActions.hidden = !showNewAttemptButton;
       outcomeSection.hidden = false;
@@ -297,6 +355,7 @@
       camera.hideAll();
       cameraActiveForAttemptId = null;
       hideAllWorkSections();
+      updateStepIndicator('type');
 
       entryError.hidden = true;
       lockError.hidden = true;
@@ -307,6 +366,7 @@
 
     function showReviewScreen() {
       hideAllWorkSections();
+      updateStepIndicator('lock');
       reviewO2.textContent = draftTyped.o2;
       reviewCo.textContent = draftTyped.co;
       reviewH2s.textContent = draftTyped.h2s;
@@ -343,17 +403,20 @@
         jobStatusPill.textContent = 'STOP';
         jobStatusPill.className = 'status-pill status-stop';
       } else if (job.activeAttempt && job.activeAttempt.state === 'LOCKED') {
-        jobStatusPill.textContent = 'Locked — Capture Photo';
+        jobStatusPill.textContent = 'Locked: Capture Photo';
         jobStatusPill.className = 'status-pill status-ready';
       } else if (job.activeAttempt && job.activeAttempt.readingInProgress) {
         jobStatusPill.textContent = 'Reading Photo';
         jobStatusPill.className = 'status-pill status-warn';
       } else if (job.latestOutcome) {
         jobStatusPill.textContent = job.latestOutcome;
-        jobStatusPill.className =
-          job.latestOutcome === 'NO STOP FOUND'
-            ? 'status-pill status-neutral'
-            : 'status-pill status-warn';
+        if (job.latestOutcome === 'NO STOP FOUND') {
+          jobStatusPill.className = 'status-pill status-neutral';
+        } else if (job.latestOutcome === 'UNVERIFIED') {
+          jobStatusPill.className = 'status-pill status-unverified';
+        } else {
+          jobStatusPill.className = 'status-pill status-warn';
+        }
       } else {
         jobStatusPill.textContent = 'Open';
         jobStatusPill.className = 'status-pill';
@@ -384,6 +447,7 @@
       if (job.activeAttempt && job.activeAttempt.state === 'LOCKED') {
         const attempt = job.activeAttempt;
         hideAllWorkSections();
+        updateStepIndicator('photograph');
         controlCodeValue.textContent = attempt.controlCode || '----';
         lockedO2.textContent = attempt.typed ? `${attempt.typed.o2} %` : '—';
         lockedCo.textContent = attempt.typed ? `${attempt.typed.co} ppm` : '—';
@@ -409,6 +473,7 @@
         camera.hideAll();
         cameraActiveForAttemptId = null;
         hideAllWorkSections();
+        updateStepIndicator('photograph');
         readingSection.hidden = false;
         noMonitorSection.hidden = false;
         resetNoMonitorPrompt();

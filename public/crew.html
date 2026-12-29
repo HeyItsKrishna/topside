@@ -3,18 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Topside — Crew Gas Check</title>
+  <title>Topside: Crew Gas Check</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  <div class="hazard-rail" aria-hidden="true"></div>
+
   <main class="app-shell">
     <header class="app-header">
-      <div class="card-header">
+      <div class="app-header-row">
         <h1 class="app-title">Topside</h1>
         <span id="job-status-pill" class="status-pill">Loading...</span>
       </div>
-      <p class="app-subtitle">Crew pre-entry gas check — STOP gate only, never an entry permit</p>
+      <p class="app-subtitle">Crew gas check STOP gate. Never permits entry.</p>
     </header>
+
+    <nav id="crew-step-indicator" aria-label="Gas check steps" hidden>
+      <ol class="step-bar">
+        <li id="step-type" class="step-item">
+          <span class="step-num">1</span>
+          <span class="step-label">Type</span>
+        </li>
+        <li id="step-lock" class="step-item">
+          <span class="step-num">2</span>
+          <span class="step-label">Lock</span>
+        </li>
+        <li id="step-photograph" class="step-item">
+          <span class="step-num">3</span>
+          <span class="step-label">Photograph</span>
+        </li>
+        <li id="step-result" class="step-item">
+          <span class="step-num">4</span>
+          <span class="step-label">Result</span>
+        </li>
+      </ol>
+    </nav>
 
     <section id="auth-error-section" class="card error-card" hidden role="alert">
       <h2 class="section-title error-title">Access Error</h2>
@@ -33,28 +56,47 @@
 
     <p id="polling-warning" class="firestore-error-text" hidden role="status" aria-live="polite"></p>
 
-    <section id="outcome-section" class="card" hidden aria-live="polite">
+    <section id="outcome-section" class="card outcome-card-fullscreen" hidden aria-live="polite">
+      <div id="outcome-stop-stripe" class="outcome-stop-stripe" hidden aria-hidden="true"></div>
+
       <div id="outcome-banner" class="outcome-banner">
         <h2 id="outcome-heading" class="outcome-heading"></h2>
-        <p id="outcome-summary" class="section-note"></p>
+        <p id="outcome-sim-label" class="outcome-sim-label" hidden>TRAINING - SIMULATED CARD</p>
+
+        <div class="outcome-next-action">
+          <span class="outcome-next-action-label">Required next action</span>
+          <p id="outcome-summary" class="outcome-next-action-text"></p>
+        </div>
+
         <ul id="outcome-reasons" class="reason-list" hidden></ul>
+
+        <p id="outcome-not-permit" class="outcome-not-permit">
+          This is not permission to enter.
+        </p>
       </div>
 
-      <div id="outcome-actions" class="action-row" hidden>
+      <div id="outcome-actions" class="action-row outcome-footer-actions" hidden>
         <button id="start-new-attempt-btn" type="button" class="btn btn-primary">
           Start New Check Attempt
         </button>
       </div>
     </section>
 
-    <section id="reading-section" class="card" hidden aria-live="polite">
+    <section id="reading-section" class="card reading-panel" hidden aria-live="polite">
       <div class="card-header">
         <h2 class="section-title">Reading Photo</h2>
-        <span class="status-pill status-warn">Reading in progress</span>
+        <span class="status-pill status-warn">Comparing now</span>
       </div>
+
+      <div class="scan-track" role="progressbar" aria-label="Reading detector photo">
+        <div class="scan-bar"></div>
+      </div>
+
       <p class="section-note">
-        Your detector photo is being read. Wait for the result or tap Refresh Status.
+        The server is reading your detector photo and comparing it against your locked readings.
+        Wait here for the result or tap Refresh Status.
       </p>
+
       <div class="action-row">
         <button id="refresh-reading-btn" type="button" class="btn btn-secondary">
           Refresh Status
@@ -62,38 +104,37 @@
       </div>
     </section>
 
-    <section id="entry-section" class="card" hidden aria-labelledby="entry-heading">
+    <section id="entry-section" class="card card-elevated" hidden aria-labelledby="entry-heading">
       <div class="card-header">
-        <h2 id="entry-heading" class="section-title">1. Enter Gas Readings (Blind)</h2>
-        <span class="status-pill">Step 1 of 3</span>
+        <h2 id="entry-heading" class="section-title">Type Gas Readings Blind</h2>
       </div>
       <p class="section-note">
-        Type the values shown on your gas monitor now. You will review and lock them before taking the detector photo.
+        Type the four values shown on your gas detector now. You will lock them before taking the photo.
       </p>
 
       <form id="readings-form" novalidate>
         <div class="form-grid">
           <div class="field-group">
             <label for="input-o2" class="field-label">O2 (%)</label>
-            <input id="input-o2" name="o2" type="text" inputmode="decimal" autocomplete="off" class="field-input" placeholder="e.g. 20.9">
+            <input id="input-o2" name="o2" type="text" inputmode="decimal" autocomplete="off" class="field-input" placeholder="20.9">
           </div>
           <div class="field-group">
             <label for="input-co" class="field-label">CO (ppm)</label>
-            <input id="input-co" name="co" type="text" inputmode="decimal" autocomplete="off" class="field-input" placeholder="e.g. 0">
+            <input id="input-co" name="co" type="text" inputmode="decimal" autocomplete="off" class="field-input" placeholder="0">
           </div>
           <div class="field-group">
             <label for="input-h2s" class="field-label">H2S (ppm)</label>
-            <input id="input-h2s" name="h2s" type="text" inputmode="decimal" autocomplete="off" class="field-input" placeholder="e.g. 0">
+            <input id="input-h2s" name="h2s" type="text" inputmode="decimal" autocomplete="off" class="field-input" placeholder="0">
           </div>
           <div class="field-group">
             <label for="input-lel" class="field-label">LEL (%LEL)</label>
-            <input id="input-lel" name="lel" type="text" inputmode="decimal" autocomplete="off" class="field-input" placeholder="e.g. 0">
+            <input id="input-lel" name="lel" type="text" inputmode="decimal" autocomplete="off" class="field-input" placeholder="0">
           </div>
         </div>
 
         <p id="entry-error" class="firestore-error-text" hidden role="alert"></p>
 
-        <div class="action-row" style="margin-top: 14px;">
+        <div class="action-row" style="margin-top: 18px;">
           <button id="review-btn" type="submit" class="btn btn-primary">
             Review Readings
           </button>
@@ -101,16 +142,15 @@
       </form>
     </section>
 
-    <section id="review-section" class="card" hidden aria-labelledby="review-heading">
+    <section id="review-section" class="card card-elevated" hidden aria-labelledby="review-heading">
       <div class="card-header">
-        <h2 id="review-heading" class="section-title">2. Review &amp; Lock Readings</h2>
-        <span class="status-pill">Step 2 of 3</span>
+        <h2 id="review-heading" class="section-title">Lock Typed Readings</h2>
       </div>
       <p class="section-note">
-        Once locked, these typed readings cannot be edited for this attempt.
+        Check your numbers carefully. Once locked, they cannot be edited for this attempt.
       </p>
 
-      <dl class="meta-grid">
+      <dl class="meta-grid readings-grid">
         <div class="meta-item">
           <dt>O2 (%)</dt>
           <dd id="review-o2">—</dd>
@@ -141,19 +181,18 @@
       </div>
     </section>
 
-    <section id="locked-section" class="card" hidden aria-labelledby="locked-heading">
+    <section id="locked-section" class="card card-elevated" hidden aria-labelledby="locked-heading">
       <div class="card-header">
-        <h2 id="locked-heading" class="section-title">3. Photograph Detector With Code</h2>
-        <span class="status-pill status-ready">Readings Locked</span>
+        <h2 id="locked-heading" class="section-title">Write Code &amp; Photograph Detector</h2>
       </div>
 
       <div class="control-code-box">
-        <span class="control-code-label">4-Digit Control Code (Single Use)</span>
+        <span class="control-code-label">Single-use 4-digit verification code</span>
         <div id="control-code-value" class="control-code-value">----</div>
-        <span id="control-code-expiry" class="control-code-expiry">Expires in 5 minutes</span>
+        <span id="control-code-expiry" class="control-code-expiry">Expires in 5:00</span>
       </div>
 
-      <dl class="meta-grid">
+      <dl class="meta-grid readings-grid">
         <div class="meta-item">
           <dt>Locked O2</dt>
           <dd id="locked-o2">—</dd>
@@ -174,7 +213,7 @@
 
       <div id="expired-code-actions" class="action-row" hidden>
         <p class="section-note control-code-expired">
-          This control code has expired. You may still submit the detector photo, or start a new attempt to get a new code.
+          This verification code has expired. You may still submit the detector photo, or start a new attempt to get a fresh code.
         </p>
         <button id="expired-new-attempt-btn" type="button" class="btn btn-secondary">
           Start New Attempt (Closes Old as UNVERIFIED)
@@ -186,13 +225,17 @@
 
     <section id="camera-section" class="card" hidden aria-labelledby="camera-heading">
       <div class="card-header">
-        <h2 id="camera-heading" class="section-title">Rear Camera</h2>
+        <h2 id="camera-heading" class="section-title">Detector Camera</h2>
         <span id="camera-status" class="status-pill" role="status" aria-live="polite">
           Starting camera...
         </span>
       </div>
 
-      <div class="viewport-frame">
+      <p class="section-note">
+        Keep the detector display and the 4-digit code clearly inside the frame.
+      </p>
+
+      <div class="viewport-frame viewport-frame-camera">
         <video
           id="camera-video"
           class="camera-video"
@@ -200,6 +243,12 @@
           playsinline
           muted
         ></video>
+        <div class="viewfinder-overlay" aria-hidden="true">
+          <span class="viewfinder-corner viewfinder-tl"></span>
+          <span class="viewfinder-corner viewfinder-tr"></span>
+          <span class="viewfinder-corner viewfinder-bl"></span>
+          <span class="viewfinder-corner viewfinder-br"></span>
+        </div>
       </div>
 
       <div class="action-row">
@@ -221,10 +270,9 @@
       </div>
     </section>
 
-    <section id="preview-section" class="card" hidden aria-labelledby="preview-heading">
+    <section id="preview-section" class="card card-elevated" hidden aria-labelledby="preview-heading">
       <div class="card-header">
-        <h2 id="preview-heading" class="section-title">Captured Preview</h2>
-        <span class="status-pill status-ready">Resized in browser</span>
+        <h2 id="preview-heading" class="section-title">Check Photo Before Submitting</h2>
       </div>
 
       <div class="viewport-frame preview-frame">
@@ -264,7 +312,7 @@
       </div>
     </section>
 
-    <section id="no-monitor-section" class="card" hidden aria-labelledby="no-monitor-heading">
+    <section id="no-monitor-section" class="card no-monitor-dock" hidden aria-labelledby="no-monitor-heading">
       <div class="card-header">
         <h2 id="no-monitor-heading" class="section-title">No Gas Monitor on Site?</h2>
       </div>
@@ -273,7 +321,7 @@
       </p>
       <div class="action-row">
         <button id="no-monitor-btn" type="button" class="btn btn-danger">
-          No Monitor on Site — Log STOP
+          No Monitor on Site: Log STOP
         </button>
       </div>
       <div id="no-monitor-confirm" class="action-row" hidden>

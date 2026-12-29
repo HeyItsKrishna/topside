@@ -3,24 +3,57 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Topside — Pre-Entry Gas Check STOP Gate</title>
+  <title>Topside: Pre-Entry Gas Check STOP Gate</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  <div class="hazard-rail" aria-hidden="true"></div>
+
   <main class="app-shell">
     <header class="app-header">
       <h1 class="app-title">Topside</h1>
-      <p class="app-subtitle">Pre-entry gas check STOP gate — never an entry permit</p>
+      <p class="app-subtitle">
+        Pre-entry gas check STOP gate before sewer and septic work. Never permits entry.
+      </p>
     </header>
 
-    <section class="card" aria-labelledby="open-job-heading">
+    <section class="card story-strip" aria-labelledby="how-it-works-heading">
+      <h2 id="how-it-works-heading" class="story-headline">
+        Type it blind. Photograph it. The server compares.
+      </h2>
+
+      <ol class="story-steps">
+        <li class="story-step">
+          <span class="story-step-num" aria-hidden="true">1</span>
+          <div>
+            <p class="story-step-title">Type it blind</p>
+            <p class="story-step-desc">Crew lead types the detector readings and locks them to get a 4-digit code.</p>
+          </div>
+        </li>
+        <li class="story-step">
+          <span class="story-step-num" aria-hidden="true">2</span>
+          <div>
+            <p class="story-step-title">Photograph it</p>
+            <p class="story-step-desc">Crew photographs the live detector display alongside the 4-digit code.</p>
+          </div>
+        </li>
+        <li class="story-step">
+          <span class="story-step-num" aria-hidden="true">3</span>
+          <div>
+            <p class="story-step-title">The server compares</p>
+            <p class="story-step-desc">Fixed server rules check limits and mismatches. Topside never permits entry.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="card card-elevated" aria-labelledby="open-job-heading">
       <div class="card-header">
         <h2 id="open-job-heading" class="section-title">Open a New Job</h2>
-        <span class="status-pill">Supervisor</span>
       </div>
 
       <p class="section-note">
-        Create a job to generate one crew link (for the phone on site) and one supervisor link.
+        Generate one crew link for the phone on site and one read-only supervisor link.
         Both links are shown once and are not stored in plaintext.
       </p>
 
@@ -33,10 +66,9 @@
       <p id="create-job-error" class="firestore-error-text" hidden role="alert"></p>
     </section>
 
-    <section id="links-section" class="card" hidden aria-labelledby="links-heading">
+    <section id="links-section" class="card card-elevated" hidden aria-labelledby="links-heading">
       <div class="card-header">
         <h2 id="links-heading" class="section-title">Job Links (Shown Once)</h2>
-        <span class="status-pill status-warn">Save now</span>
       </div>
 
       <p class="section-note">
@@ -61,7 +93,7 @@
 
       <div class="link-block">
         <div class="link-label-row">
-          <span class="link-label">Supervisor Link (Monitor)</span>
+          <span class="link-label">Supervisor Link (Review)</span>
           <span id="copy-supervisor-status" class="copy-status" aria-live="polite"></span>
         </div>
         <code id="supervisor-link-text" class="link-code"></code>

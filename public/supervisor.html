@@ -3,17 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Topside — Supervisor Job View</title>
+  <title>Topside: Supervisor Job View</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  <div class="hazard-rail" aria-hidden="true"></div>
+
   <main class="app-shell app-shell-wide">
     <header class="app-header">
-      <div class="card-header">
-        <h1 class="app-title">Topside — Supervisor</h1>
+      <div class="app-header-row">
+        <h1 class="app-title">Topside Supervisor</h1>
         <span id="sup-status-pill" class="status-pill">Loading...</span>
       </div>
-      <p class="app-subtitle">Read-only pre-entry gas check monitor — STOP gate only, never an entry permit</p>
+      <p class="app-subtitle">Read-only pre-entry gas check timeline. STOP gate only. Never permits entry.</p>
     </header>
 
     <section id="sup-error-section" class="card error-card" hidden role="alert">
@@ -21,20 +23,22 @@
       <p id="sup-error-message" class="error-message"></p>
     </section>
 
-    <section id="sup-summary-section" class="card" hidden aria-labelledby="sup-summary-heading">
+    <section id="sup-summary-section" class="card card-elevated" hidden aria-labelledby="sup-summary-heading">
       <div class="card-header">
         <h2 id="sup-summary-heading" class="section-title">Job Summary</h2>
-        <button id="sup-refresh-btn" type="button" class="btn btn-secondary" style="width: auto; min-height: 40px; padding: 8px 14px;">
+        <button id="sup-refresh-btn" type="button" class="btn btn-secondary btn-auto">
           Refresh
         </button>
       </div>
 
       <div id="sup-outcome-banner" class="outcome-banner" hidden>
         <h3 id="sup-outcome-heading" class="outcome-heading"></h3>
+        <p id="sup-sim-label" class="outcome-sim-label" hidden>TRAINING - SIMULATED CARD</p>
         <ul id="sup-stop-reasons" class="reason-list" hidden></ul>
+        <p class="outcome-not-permit">This is not permission to enter.</p>
       </div>
 
-      <dl class="meta-grid">
+      <dl class="meta-grid meta-grid-summary">
         <div class="meta-item">
           <dt>Job ID</dt>
           <dd id="sup-job-id">—</dd>
@@ -64,7 +68,7 @@
 
     <section id="sup-attempts-section" class="card" hidden aria-labelledby="sup-attempts-heading">
       <div class="card-header">
-        <h2 id="sup-attempts-heading" class="section-title">Attempt History</h2>
+        <h2 id="sup-attempts-heading" class="section-title">Attempt Timeline</h2>
       </div>
       <p id="sup-no-attempts" class="section-note">No crew attempts recorded yet.</p>
       <div id="sup-attempts-list" class="attempt-list"></div>

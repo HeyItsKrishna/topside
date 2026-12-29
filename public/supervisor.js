@@ -11,6 +11,7 @@
   const refreshBtn = document.getElementById('sup-refresh-btn');
   const outcomeBanner = document.getElementById('sup-outcome-banner');
   const outcomeHeading = document.getElementById('sup-outcome-heading');
+  const simLabelEl = document.getElementById('sup-sim-label');
   const stopReasonsList = document.getElementById('sup-stop-reasons');
 
   const jobIdEl = document.getElementById('sup-job-id');
@@ -24,6 +25,15 @@
   const noAttemptsEl = document.getElementById('sup-no-attempts');
   const attemptsListEl = document.getElementById('sup-attempts-list');
 
+  const PLAIN_DECIMAL_RE = /^-?\d{1,6}(?:\.\d{1,6})?$/;
+
+  const GAS_CHANNELS = [
+    { key: 'o2', label: 'O2', typedUnit: '%' },
+    { key: 'co', label: 'CO', typedUnit: 'ppm' },
+    { key: 'h2s', label: 'H2S', typedUnit: 'ppm' },
+    { key: 'lel', label: 'LEL', typedUnit: '%LEL' },
+  ];
+
   function showError(msg) {
     summarySection.hidden = true;
     attemptsSection.hidden = true;
@@ -31,6 +41,12 @@
     statusPill.className = 'status-pill status-error';
     errorMessage.textContent = msg;
     errorSection.hidden = false;
+  }
+
+  function parseTimestampMs(iso) {
+    if (typeof iso !== 'string') return null;
+    const ms = Date.parse(iso);
+    return Number.isFinite(ms) ? ms : null;
   }
 
   function formatTimestamp(iso) {
@@ -42,10 +58,28 @@
 
   function pillClassForOutcome(outcome, state) {
     if (outcome === 'STOP') return 'status-pill status-stop';
-    if (outcome === 'RECHECK' || outcome === 'UNVERIFIED') return 'status-pill status-warn';
+    if (outcome === 'RECHECK') return 'status-pill status-warn';
+    if (outcome === 'UNVERIFIED') return 'status-pill status-unverified';
     if (outcome === 'NO STOP FOUND') return 'status-pill status-neutral';
     if (state === 'LOCKED') return 'status-pill status-ready';
+    if (state === 'READING') return 'status-pill status-warn';
     return 'status-pill';
+  }
+
+  function nodeClassForOutcome(outcome) {
+    if (outcome === 'STOP') return 'attempt-node attempt-node-stop';
+    if (outcome === 'RECHECK') return 'attempt-node attempt-node-recheck';
+    if (outcome === 'UNVERIFIED') return 'attempt-node attempt-node-unverified';
+    if (outcome === 'NO STOP FOUND') return 'attempt-node attempt-node-no-stop';
+    return 'attempt-node';
+  }
+
+  function bannerClassForOutcome(outcome) {
+    if (outcome === 'STOP') return 'outcome-banner outcome-stop';
+    if (outcome === 'RECHECK') return 'outcome-banner outcome-recheck';
+    if (outcome === 'UNVERIFIED') return 'outcome-banner outcome-unverified';
+    if (outcome === 'NO STOP FOUND') return 'outcome-banner outcome-no-stop';
+    return 'outcome-banner';
   }
 
   function createMetaItem(label, value) {
@@ -60,6 +94,163 @@
     return wrapper;
   }
 
+  function sortAttemptsNewestFirst(attempts) {
+    return attempts.slice().sort((a, b) => {
+      const aMs = parseTimestampMs(a && a.createdAt);
+      const bMs = parseTimestampMs(b && b.createdAt);
+      if (aMs !== null && bMs !== null && bMs !== aMs) {
+        return bMs - aMs;
+      }
+      const aNum = typeof (a && a.attemptNumber) === 'number' ? a.attemptNumber : 0;
+      const bNum = typeof (b && b.attemptNumber) === 'number' ? b.attemptNumber : 0;
+      return bNum - aNum;
+    });
+  }
+
+  // Display-only comparison: never judges, never shows "Matched".
+  // Only flags "DIFFERENT" or "NOT READ". Server outcome and reasons stay authoritative.
+  function classifyReadingRow(typedRaw, photoEntry, hasPhotoSummary, attemptState) {
+    const typedStr = typeof typedRaw === 'string' ? typedRaw.trim() : '';
+    const photoVal =
+      photoEntry && typeof photoEntry.value === 'string' ? photoEntry.value.trim() : '';
+    const photoUnit =
+      photoEntry && typeof photoEntry.unit === 'string' ? photoEntry.unit.trim() : '';
+
+    if (!hasPhotoSummary || photoVal === '') {
+      if (!hasPhotoSummary && attemptState !== 'FINISHED') {
+        return {
+          typedStr,
+          photoDisplay: 'Pending',
+          photoUnit: '',
+          flag: null,
+        };
+      }
+      return {
+        typedStr,
+        photoDisplay: '—',
+        photoUnit: '',
+        flag: 'NOT READ',
+      };
+    }
+
+    if (typedStr === '') {
+      return {
+        typedStr,
+        photoDisplay: photoVal,
+        photoUnit,
+        flag: 'DIFFERENT',
+      };
+    }
+
+    let isDifferent = false;
+    if (PLAIN_DECIMAL_RE.test(typedStr) && PLAIN_DECIMAL_RE.test(photoVal)) {
+      const typedNeg = typedStr.startsWith('-');
+      const photoNeg = photoVal.startsWith('-');
+      isDifferent = typedNeg !== photoNeg || Number(typedStr) !== Number(photoVal);
+    } else {
+      isDifferent = typedStr.toUpperCase() !== photoVal.toUpperCase();
+    }
+
+    return {
+      typedStr,
+      photoDisplay: photoVal,
+      photoUnit,
+      flag: isDifferent ? 'DIFFERENT' : null,
+    };
+  }
+
+  function createComparisonTable(attempt) {
+    const hasPhotoSummary = Boolean(attempt.photoSummary && attempt.photoSummary.readings);
+    const photoReadings = hasPhotoSummary ? attempt.photoSummary.readings : null;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'comparison-wrap';
+
+    const table = document.createElement('table');
+    table.className = 'comparison-table';
+
+    const thead = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    const headers = [
+      { text: 'Gas', cls: 'comparison-col-gas' },
+      { text: 'Typed', cls: 'comparison-col-val' },
+      { text: 'Photo', cls: 'comparison-col-val' },
+      { text: 'Note', cls: 'comparison-col-flag' },
+    ];
+    for (const h of headers) {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.className = h.cls;
+      th.textContent = h.text;
+      headRow.appendChild(th);
+    }
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    for (const ch of GAS_CHANNELS) {
+      const typedRaw = attempt.typed ? attempt.typed[ch.key] : null;
+      const photoEntry = photoReadings ? photoReadings[ch.key] : null;
+      const rowInfo = classifyReadingRow(typedRaw, photoEntry, hasPhotoSummary, attempt.state);
+
+      const tr = document.createElement('tr');
+      if (rowInfo.flag === 'DIFFERENT') {
+        tr.className = 'comparison-row-different';
+      } else if (rowInfo.flag === 'NOT READ') {
+        tr.className = 'comparison-row-not-read';
+      }
+
+      const tdGas = document.createElement('td');
+      tdGas.className = 'comparison-gas';
+      tdGas.textContent = ch.label;
+      tr.appendChild(tdGas);
+
+      const tdTyped = document.createElement('td');
+      tdTyped.className = 'comparison-value';
+      if (rowInfo.typedStr !== '') {
+        tdTyped.appendChild(document.createTextNode(rowInfo.typedStr));
+        const unitSpan = document.createElement('span');
+        unitSpan.className = 'comparison-unit';
+        unitSpan.textContent = ch.typedUnit;
+        tdTyped.appendChild(unitSpan);
+      } else {
+        tdTyped.textContent = '—';
+      }
+      tr.appendChild(tdTyped);
+
+      const tdPhoto = document.createElement('td');
+      tdPhoto.className = 'comparison-value';
+      tdPhoto.appendChild(document.createTextNode(rowInfo.photoDisplay));
+      if (rowInfo.photoUnit) {
+        const photoUnitSpan = document.createElement('span');
+        photoUnitSpan.className = 'comparison-unit';
+        photoUnitSpan.textContent = rowInfo.photoUnit;
+        tdPhoto.appendChild(photoUnitSpan);
+      }
+      tr.appendChild(tdPhoto);
+
+      const tdFlag = document.createElement('td');
+      if (rowInfo.flag === 'DIFFERENT') {
+        const flagEl = document.createElement('span');
+        flagEl.className = 'comparison-flag comparison-flag-different';
+        flagEl.textContent = 'DIFFERENT';
+        tdFlag.appendChild(flagEl);
+      } else if (rowInfo.flag === 'NOT READ') {
+        const flagEl = document.createElement('span');
+        flagEl.className = 'comparison-flag comparison-flag-not-read';
+        flagEl.textContent = 'NOT READ';
+        tdFlag.appendChild(flagEl);
+      }
+      tr.appendChild(tdFlag);
+
+      tbody.appendChild(tr);
+    }
+
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    return wrap;
+  }
+
   function renderAttempts(attempts) {
     attemptsListEl.textContent = '';
     if (!Array.isArray(attempts) || attempts.length === 0) {
@@ -68,40 +259,76 @@
     }
 
     noAttemptsEl.hidden = true;
-    for (const attempt of attempts.slice().reverse()) {
+    const sorted = sortAttemptsNewestFirst(attempts);
+    const newestAttempt = sorted[0];
+
+    for (const attempt of sorted) {
+      const isNewest = attempt === newestAttempt;
+
+      const timelineItem = document.createElement('div');
+      timelineItem.className = 'attempt-timeline-item';
+
+      const rail = document.createElement('div');
+      rail.className = 'attempt-rail';
+      rail.setAttribute('aria-hidden', 'true');
+      const node = document.createElement('span');
+      node.className = nodeClassForOutcome(attempt.outcome);
+      const line = document.createElement('span');
+      line.className = 'attempt-line';
+      rail.appendChild(node);
+      rail.appendChild(line);
+      timelineItem.appendChild(rail);
+
       const card = document.createElement('article');
-      card.className = 'attempt-card';
+      card.className = isNewest ? 'attempt-card is-newest' : 'attempt-card';
 
       const header = document.createElement('div');
       header.className = 'card-header';
+
+      const titleGroup = document.createElement('div');
+      titleGroup.className = 'attempt-title-group';
+
+      if (isNewest) {
+        const newestTag = document.createElement('span');
+        newestTag.className = 'attempt-newest-tag';
+        newestTag.textContent = 'Newest Attempt';
+        titleGroup.appendChild(newestTag);
+      }
 
       const title = document.createElement('h3');
       title.className = 'section-title';
       const kindLabel =
         attempt.kind === 'NO_MONITOR_ON_SITE' ? 'No Monitor on Site' : 'Gas Check';
-      title.textContent = `Attempt #${attempt.attemptNumber} — ${kindLabel}`;
+      title.textContent = `Attempt #${attempt.attemptNumber}: ${kindLabel}`;
+      titleGroup.appendChild(title);
+
+      const timestamp = document.createElement('p');
+      timestamp.className = 'attempt-timestamp';
+      timestamp.textContent = formatTimestamp(attempt.createdAt);
+      titleGroup.appendChild(timestamp);
 
       const badge = document.createElement('span');
       badge.className = pillClassForOutcome(attempt.outcome, attempt.state);
       badge.textContent = attempt.outcome || attempt.state;
 
-      header.appendChild(title);
+      header.appendChild(titleGroup);
       header.appendChild(badge);
       card.appendChild(header);
+
+      if (attempt.outcome === 'NO STOP FOUND') {
+        const simBanner = document.createElement('p');
+        simBanner.className = 'attempt-sim-banner';
+        simBanner.textContent = attempt.outcomeLabel || 'TRAINING - SIMULATED CARD';
+        card.appendChild(simBanner);
+      }
+
+      if (attempt.typed || (attempt.photoSummary && attempt.photoSummary.readings)) {
+        card.appendChild(createComparisonTable(attempt));
+      }
 
       const grid = document.createElement('dl');
       grid.className = 'meta-grid';
       grid.appendChild(createMetaItem('State', attempt.state));
-      grid.appendChild(createMetaItem('Created', formatTimestamp(attempt.createdAt)));
-
-      if (attempt.typed) {
-        grid.appendChild(
-          createMetaItem(
-            'Typed Readings',
-            `O2: ${attempt.typed.o2}%, CO: ${attempt.typed.co} ppm, H2S: ${attempt.typed.h2s} ppm, LEL: ${attempt.typed.lel}%`
-          )
-        );
-      }
 
       if (attempt.controlCode) {
         const flags = [];
@@ -116,32 +343,22 @@
         );
       }
 
+      if (attempt.photoSummary && attempt.photoSummary.controlCode) {
+        grid.appendChild(
+          createMetaItem('Photo Code', String(attempt.photoSummary.controlCode))
+        );
+      }
+
       if (attempt.timedOut) {
         grid.appendChild(createMetaItem('Timeout', 'Exceeded 90 seconds'));
       }
 
       if (attempt.lateStopRecorded) {
-        grid.appendChild(createMetaItem('Late STOP', 'Recorded after threshold/subsequent attempt'));
-      }
-
-      if (attempt.outcome === 'NO STOP FOUND') {
-        grid.appendChild(
-          createMetaItem('Label', attempt.outcomeLabel || 'TRAINING - SIMULATED CARD')
-        );
+        grid.appendChild(createMetaItem('Late STOP', 'Recorded after threshold or later attempt'));
       }
 
       if (attempt.model) {
         grid.appendChild(createMetaItem('Reader Model', attempt.model));
-      }
-
-      if (attempt.photoSummary && attempt.photoSummary.readings) {
-        const r = attempt.photoSummary.readings;
-        grid.appendChild(
-          createMetaItem(
-            'Photo Readings',
-            `O2: ${r.o2 && r.o2.value} ${r.o2 && r.o2.unit}, CO: ${r.co && r.co.value} ${r.co && r.co.unit}, H2S: ${r.h2s && r.h2s.value} ${r.h2s && r.h2s.unit}, LEL: ${r.lel && r.lel.value} ${r.lel && r.lel.unit}`
-          )
-        );
       }
 
       card.appendChild(grid);
@@ -160,7 +377,8 @@
         card.appendChild(list);
       }
 
-      attemptsListEl.appendChild(card);
+      timelineItem.appendChild(card);
+      attemptsListEl.appendChild(timelineItem);
     }
   }
 
@@ -180,9 +398,11 @@
     createdAtEl.textContent = formatTimestamp(job.createdAt);
     stoppedAtEl.textContent = formatTimestamp(job.stoppedAt);
 
+    if (simLabelEl) simLabelEl.hidden = true;
+
     if (job.status === 'STOP') {
-      outcomeBanner.className = 'outcome-banner outcome-stop';
-      outcomeHeading.textContent = 'JOB RESULT: STOP — DO NOT ENTER';
+      outcomeBanner.className = bannerClassForOutcome('STOP');
+      outcomeHeading.textContent = 'JOB RESULT: STOP';
       stopReasonsList.textContent = '';
       const supStopReasons = Array.isArray(job.stopReasons)
         ? job.stopReasons.filter((r) => r && r.audience === 'supervisor')
@@ -195,14 +415,12 @@
       stopReasonsList.hidden = stopReasonsList.childElementCount === 0;
       outcomeBanner.hidden = false;
     } else if (job.latestOutcome) {
-      outcomeBanner.className =
-        job.latestOutcome === 'NO STOP FOUND'
-          ? 'outcome-banner outcome-no-stop'
-          : 'outcome-banner outcome-recheck';
-      outcomeHeading.textContent =
-        job.latestOutcome === 'NO STOP FOUND'
-          ? `CURRENT RESULT: NO STOP FOUND — ${job.latestOutcomeLabel || 'TRAINING - SIMULATED CARD'}`
-          : `CURRENT RESULT: ${job.latestOutcome}`;
+      outcomeBanner.className = bannerClassForOutcome(job.latestOutcome);
+      outcomeHeading.textContent = `CURRENT RESULT: ${job.latestOutcome}`;
+      if (job.latestOutcome === 'NO STOP FOUND' && simLabelEl) {
+        simLabelEl.textContent = job.latestOutcomeLabel || 'TRAINING - SIMULATED CARD';
+        simLabelEl.hidden = false;
+      }
       stopReasonsList.hidden = true;
       outcomeBanner.hidden = false;
     } else {

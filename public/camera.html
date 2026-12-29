@@ -3,17 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Topside — Detector Camera</title>
+  <title>Topside: Detector Camera</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body data-standalone-camera="true">
+  <div class="hazard-rail" aria-hidden="true"></div>
+
   <main class="app-shell">
     <header class="app-header">
       <h1 class="app-title">Topside</h1>
-      <p class="app-subtitle">Live in-app detector photo capture</p>
+      <p class="app-subtitle">Live in-app detector photo capture test</p>
     </header>
 
-    <section id="camera-section" class="card" aria-labelledby="camera-heading">
+    <section id="camera-section" class="card card-elevated" aria-labelledby="camera-heading">
       <div class="card-header">
         <h2 id="camera-heading" class="section-title">Rear Camera</h2>
         <span id="camera-status" class="status-pill" role="status" aria-live="polite">
@@ -21,7 +23,7 @@
         </span>
       </div>
 
-      <div class="viewport-frame">
+      <div class="viewport-frame viewport-frame-camera">
         <video
           id="camera-video"
           class="camera-video"
@@ -29,6 +31,12 @@
           playsinline
           muted
         ></video>
+        <div class="viewfinder-overlay" aria-hidden="true">
+          <span class="viewfinder-corner viewfinder-tl"></span>
+          <span class="viewfinder-corner viewfinder-tr"></span>
+          <span class="viewfinder-corner viewfinder-bl"></span>
+          <span class="viewfinder-corner viewfinder-br"></span>
+        </div>
       </div>
 
       <div class="action-row">
@@ -50,7 +58,7 @@
       </div>
     </section>
 
-    <section id="preview-section" class="card" hidden aria-labelledby="preview-heading">
+    <section id="preview-section" class="card card-elevated" hidden aria-labelledby="preview-heading">
       <div class="card-header">
         <h2 id="preview-heading" class="section-title">Captured Preview</h2>
         <span class="status-pill status-ready">Resized in browser</span>
